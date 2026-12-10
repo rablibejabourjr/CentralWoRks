@@ -1,0 +1,3873 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R-Hub — Central de Programas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ef4444;
+    }
+
+    .sidebar-drawer {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-[#f4f4f5] antialiased selection:bg-red-500/30 selection:text-red-200 overflow-x-hidden">
+  <!-- Backdrop mobile para o menu lateral -->
+  <div id="mobileBackdrop" class="fixed inset-0 z-30 bg-black/75 backdrop-blur-xs hidden lg:hidden" aria-hidden="true"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Barra Lateral (Sidebar) -->
+    <aside
+      id="sidebar"
+      class="sidebar-drawer fixed inset-y-0 left-0 z-40 w-72 bg-[#111114] border-r border-[#24242c] flex flex-col -translate-x-full lg:translate-x-0 lg:static lg:shrink-0"
+    >
+      <!-- Logotipo R-Hub -->
+      <div class="px-5 py-5 border-b border-[#24242c] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/40 text-red-500 flex items-center justify-center shrink-0 shadow-sm shadow-red-950/40">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 17 12 22 22 17" />
+              <polyline points="2 12 12 17 22 12" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg font-extrabold text-[#f4f4f5] tracking-tight truncate flex items-center gap-1.5">
+              <span>R-Hub</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span>
+            </h1>
+            <p class="text-[11px] text-[#a1a1aa] truncate">Central de Programas</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btnCloseSidebar"
+          aria-label="Fechar menu"
+          class="lg:hidden p-2 rounded-lg text-[#a1a1aa] hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Ação principal: Anexar Programa -->
+      <div class="p-4 border-b border-[#24242c]">
+        <button
+          type="button"
+          id="btnAttachSidebar"
+          class="w-full inline-flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 active:scale-[0.99] text-white font-semibold text-sm px-4 py-3 rounded-xl shadow-md shadow-red-950/50 transition cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          <span>Anexar Programa</span>
+        </button>
+      </div>
+
+      <!-- Navegação e lista de programas -->
+      <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <div>
+          <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Navegação</p>
+          <button
+            type="button"
+            id="navDashboard"
+            class="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer bg-red-500/15 text-red-400 border border-red-500/30"
+          >
+            <span class="flex items-center gap-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="7" height="9" x="3" y="3" rx="1" />
+                <rect width="7" height="5" x="14" y="3" rx="1" />
+                <rect width="7" height="9" x="14" y="12" rx="1" />
+                <rect width="7" height="5" x="3" y="16" rx="1" />
+              </svg>
+              <span>Painel Geral</span>
+            </span>
+            <span id="sidebarProgramCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">2</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="px-3 mb-2 flex items-center justify-between">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Programas Instalados</p>
+          </div>
+          <nav id="sidebarProgramsList" aria-label="Programas instalados" class="space-y-1"></nav>
+        </div>
+      </div>
+
+      <!-- Backup & Restauração do Hub -->
+      <div class="p-4 border-t border-[#24242c] bg-[#0d0d10] space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 px-1">Portabilidade (Trabalho / Casa)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="btnExportHubSidebar"
+            class="inline-flex items-center justify-center gap-1.5 text-xs font-medium bg-[#16161b] hover:bg-zinc-800 text-zinc-200 border border-[#24242c] hover:border-red-500/40 px-2.5 py-2.5 rounded-xl transition cursor-pointer"
+            title="Exportar r-hub-backup.json"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            <span>Exportar</span>
+          </button>
+          <button
+            type="button"
+            id="btnImportHubSidebar"
+            class="inline-flex items-center justify-center gap-1.5 text-xs font-medium bg-[#16161b] hover:bg-zinc-800 text-zinc-200 border border-[#24242c] hover:border-red-500/40 px-2.5 py-2.5 rounded-xl transition cursor-pointer"
+            title="Importar r-hub-backup.json"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" x2="12" y1="3" y2="15" />
+            </svg>
+            <span>Importar</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          id="btnRestoreSidebar"
+          class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-red-400 bg-transparent hover:bg-red-500/10 border border-[#24242c] px-2.5 py-2 rounded-xl transition cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Restaurar Padrão</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Barra Superior Mobile -->
+      <header class="lg:hidden sticky top-0 z-20 bg-[#111114]/95 backdrop-blur-md border-b border-[#24242c] px-4 py-3 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          id="btnOpenSidebar"
+          aria-label="Abrir menu"
+          class="p-2.5 rounded-xl bg-[#16161b] border border-[#24242c] text-zinc-200 hover:border-red-500/40 transition cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+          <span class="text-base font-extrabold text-zinc-50 tracking-tight truncate">R-Hub</span>
+        </div>
+
+        <button
+          type="button"
+          id="btnAttachMobile"
+          class="inline-flex items-center gap-1 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer shrink-0"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          <span>Anexar</span>
+        </button>
+      </header>
+
+      <!-- Notificações Toast -->
+      <div id="toastContainer" class="fixed bottom-4 right-4 z-50 max-w-sm w-[calc(100%-2rem)] pointer-events-none space-y-2"></div>
+
+      <!-- MODO 1: PAINEL GERAL DO R-HUB -->
+      <main id="dashboardView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <!-- Banner de cabeçalho -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-[#111114] border border-[#24242c] rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold text-red-400 bg-red-500/10 border border-red-500/25 px-3 py-1 rounded-full mb-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>Central de Programas • Base Limpa v2</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#f4f4f5] tracking-tight flex items-center gap-2.5">
+              <span>R-Hub</span>
+              <span class="text-zinc-600 font-normal">/</span>
+              <span class="text-lg sm:text-xl font-semibold text-zinc-300">Painel Geral</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-[#a1a1aa] max-w-2xl">
+              Gerencie seus saves de jogos no Google Drive, formate listas de veículos e anexe novos programas em um único ambiente escuro e rápido.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              id="btnAttachTop"
+              class="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 active:scale-[0.99] text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-md shadow-red-950/40 transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" />
+                <path d="M12 5v14" />
+              </svg>
+              <span>Anexar Programa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Estatísticas Resumidas -->
+        <section aria-label="Resumo do Hub" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Total de Programas</p>
+              <p id="statTotalPrograms" class="mt-1 text-2xl font-bold text-[#f4f4f5]">2</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Integrados (Nativos)</p>
+              <p id="statBuiltinPrograms" class="mt-1 text-2xl font-bold text-red-500">2</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Anexados por Você</p>
+              <p id="statCustomPrograms" class="mt-1 text-2xl font-bold text-[#f4f4f5]">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Barra de Busca, Filtro e Backup -->
+        <section aria-label="Filtros e backup" class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4 space-y-4">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <span class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-red-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Buscar programa por nome, categoria ou descrição..."
+                class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                id="btnExportHubTop"
+                class="inline-flex items-center gap-1.5 text-xs font-medium bg-[#111114] hover:bg-zinc-800 text-zinc-200 border border-[#24242c] hover:border-red-500/40 px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                <span>Exportar Backup (.json)</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnImportHubTop"
+                class="inline-flex items-center gap-1.5 text-xs font-medium bg-[#111114] hover:bg-zinc-800 text-zinc-200 border border-[#24242c] hover:border-red-500/40 px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" x2="12" y1="3" y2="15" />
+                </svg>
+                <span>Importar Backup (.json)</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnRestoreTop"
+                class="inline-flex items-center gap-1.5 text-xs font-medium bg-[#111114] hover:bg-zinc-800 text-zinc-300 hover:text-red-400 border border-[#24242c] hover:border-red-500/40 px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Restaurar Padrão</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="categoryFilterBar" class="flex flex-wrap items-center gap-2 pt-1"></div>
+        </section>
+
+        <!-- Grade de Cartões de Programas -->
+        <section aria-label="Programas disponíveis">
+          <div id="programsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+          <div id="emptyState" class="hidden bg-[#16161b] border border-[#24242c] rounded-2xl p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center mx-auto">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </div>
+            <h3 class="text-base font-semibold text-zinc-100">Nenhum programa encontrado</h3>
+            <p class="text-xs sm:text-sm text-[#a1a1aa] max-w-md mx-auto">
+              Limpe a busca, altere o filtro de categoria ou anexe um novo programa.
+            </p>
+            <div class="pt-2">
+              <button
+                type="button"
+                id="btnClearFilters"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-100 px-4 py-2.5 rounded-xl transition cursor-pointer"
+              >
+                Limpar filtros
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="pt-4 pb-2 border-t border-[#24242c] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+            <span class="font-semibold text-zinc-300">R-Hub</span>
+            <span>— Central de Programas</span>
+          </div>
+          <p>Namespace isolado: r_hub_v2_programs • Armazenamento 100% local.</p>
+        </footer>
+      </main>
+
+      <!-- MODO 2: WORKSPACE DO PROGRAMA ATIVO -->
+      <section id="runnerView" class="hidden flex-1 flex flex-col min-h-[calc(100vh-57px)] lg:min-h-screen bg-[#09090b]">
+        <div class="bg-[#111114] border-b border-[#24242c] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              id="btnBackToDashboard"
+              class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold bg-[#16161b] hover:bg-zinc-800 text-zinc-100 border border-[#24242c] hover:border-red-500/50 px-3.5 py-2 rounded-xl transition cursor-pointer shrink-0"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              <span>Voltar ao Painel R-Hub</span>
+            </button>
+
+            <div class="h-6 w-px bg-[#24242c] hidden sm:block"></div>
+
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="runnerIconSlot" class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center shrink-0"></span>
+              <div class="min-w-0">
+                <h2 id="runnerTitle" class="text-sm sm:text-base font-bold text-[#f4f4f5] truncate">Programa</h2>
+                <p id="runnerCategory" class="text-[11px] text-[#a1a1aa] truncate">Categoria</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="btnOpenNewTab"
+              class="inline-flex items-center gap-1.5 text-xs font-medium bg-[#16161b] hover:bg-zinc-800 text-zinc-200 border border-[#24242c] hover:border-red-500/40 px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" x2="21" y1="14" y2="3" />
+              </svg>
+              <span>Abrir em Nova Aba</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnDownloadProgramHtml"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold bg-red-500 hover:bg-red-600 text-white px-3.5 py-2 rounded-xl shadow-sm shadow-red-950/40 transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+              <span>Baixar .HTML</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 relative bg-[#09090b]">
+          <iframe
+            id="programFrame"
+            title="Execução do programa selecionado"
+            sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-same-origin"
+            class="w-full h-full min-h-[calc(100vh-118px)] lg:min-h-[calc(100vh-61px)] border-0 block bg-[#09090b]"
+          ></iframe>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Input oculto para importar backup JSON do Hub -->
+  <input type="file" id="hubBackupFileInput" accept=".json,application/json" class="hidden" />
+
+  <!-- MODAL: ANEXAR OU EDITAR PROGRAMA -->
+  <div
+    id="programModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="bg-[#16161b] border border-[#24242c] rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-[#24242c] flex items-center justify-between gap-3 bg-[#111114]">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+          </span>
+          <div>
+            <h3 id="modalTitle" class="text-base font-bold text-[#f4f4f5]">Anexar Programa</h3>
+            <p class="text-xs text-[#a1a1aa]">Envie um arquivo .html ou cole o código HTML completo.</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btnCloseModal"
+          aria-label="Fechar janela"
+          class="p-2 rounded-xl text-[#a1a1aa] hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="programForm" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="editingProgramId" value="" />
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-2">Forma de entrada</label>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#09090b] border border-[#24242c]">
+            <button
+              type="button"
+              id="tabUploadHtml"
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition cursor-pointer bg-red-500 text-white"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" x2="12" y1="3" y2="15" />
+              </svg>
+              <span>Upload de arquivo .HTML</span>
+            </button>
+            <button
+              type="button"
+              id="tabPasteCode"
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition cursor-pointer text-[#a1a1aa] hover:text-zinc-200"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+              <span>Colar código HTML</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="uploadDropzoneWrapper">
+          <div
+            id="htmlDropzone"
+            class="border-2 border-dashed border-[#24242c] hover:border-red-500/70 bg-[#09090b] rounded-2xl p-5 text-center transition cursor-pointer space-y-2"
+          >
+            <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center mx-auto">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-zinc-200">
+              Arraste seu arquivo <span class="text-red-400 font-semibold">.html</span> aqui ou <span class="text-red-400 underline">clique para selecionar</span>
+            </p>
+            <p id="uploadedFileName" class="text-xs text-zinc-500">Nenhum arquivo selecionado ainda</p>
+            <input type="file" id="htmlFileInput" accept=".html,.htm,text/html" class="hidden" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="progNameInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">
+              Nome do programa <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="progNameInput"
+              required
+              placeholder="Ex: Conversor de Planilhas"
+              class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="progCategoryInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">
+              Categoria
+            </label>
+            <input
+              type="text"
+              id="progCategoryInput"
+              list="categorySuggestions"
+              placeholder="Ex: Utilitários, Games & Saves..."
+              class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition"
+            />
+            <datalist id="categorySuggestions">
+              <option value="Games & Saves"></option>
+              <option value="Utilitários"></option>
+              <option value="Calculadoras"></option>
+              <option value="Produtividade"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div>
+          <label for="progDescInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">
+            Descrição curta
+          </label>
+          <input
+            type="text"
+            id="progDescInput"
+            placeholder="Descreva brevemente a função deste programa."
+            class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition"
+          />
+        </div>
+
+        <!-- Seletor de 8 Ícones SVG Vermelhos -->
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-2">Escolha um ícone</label>
+          <div id="iconPickerGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="progCodeInput" class="block text-xs font-semibold text-zinc-300">
+              Código-fonte HTML completo <span class="text-red-500">*</span>
+            </label>
+            <span id="codeCharCount" class="text-[11px] text-zinc-500">0 caracteres</span>
+          </div>
+          <textarea
+            id="progCodeInput"
+            rows="7"
+            required
+            placeholder="<!DOCTYPE html>&#10;<html>&#10;  ... Cole aqui o código HTML completo do programa ...&#10;</html>"
+            class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 p-3 text-xs font-mono text-zinc-100 placeholder:text-zinc-600 outline-none transition resize-y"
+          ></textarea>
+        </div>
+
+        <div id="modalFeedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium bg-red-950/70 text-red-300 border border-red-500/30"></div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#24242c]">
+          <button
+            type="button"
+            id="btnCancelModal"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            id="btnSaveProgram"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-red-500 hover:bg-red-600 text-white shadow-md shadow-red-950/40 transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            <span id="btnSaveProgramLabel">Salvar no R-Hub</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO INTERNO -->
+  <div
+    id="confirmModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmModalTitle"
+  >
+    <div class="bg-[#16161b] border border-[#24242c] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" x2="12" y1="9" y2="13" />
+            <line x1="12" x2="12.01" y1="17" y2="17" />
+          </svg>
+        </div>
+        <div>
+          <h4 id="confirmModalTitle" class="text-base font-bold text-[#f4f4f5]">Confirmar ação</h4>
+          <p id="confirmModalMessage" class="text-xs sm:text-sm text-[#a1a1aa] mt-1">Tem certeza?</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button
+          type="button"
+          id="btnConfirmCancel"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          id="btnConfirmOk"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition cursor-pointer"
+        >
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Namespace limpo v2 para evitar conflitos com versões anteriores
+      const HUB_STORAGE_KEY = 'r_hub_v2_programs';
+
+      // 8 Ícones SVG vermelhos para seleção + ícone cloud-save dedicado
+      const ICON_LIBRARY = {
+        'cloud-save': {
+          label: 'Cloud Save',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13v6"/><path d="m9 16 3-3 3 3"/></svg>'
+        },
+        list: {
+          label: 'Lista',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>'
+        },
+        calculator: {
+          label: 'Calculadora',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>'
+        },
+        code: {
+          label: 'Código',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+        },
+        gear: {
+          label: 'Engrenagem',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'
+        },
+        bolt: {
+          label: 'Raio',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+        },
+        folder: {
+          label: 'Pasta',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>'
+        },
+        terminal: {
+          label: 'Terminal',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>'
+        },
+        star: {
+          label: 'Estrela',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+        }
+      };
+
+      // =========================================================================
+      // PROGRAMA INTEGRADO 1: BACKUP DE SAVES (GOOGLE DRIVE) - 19 JOGOS
+      // =========================================================================
+      const BACKUP_SAVES_DRIVE_HTML = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backup de Saves (Google Drive)</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ef4444; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-[#f4f4f5] antialiased selection:bg-red-500/30 selection:text-red-200 overflow-x-hidden">
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 max-w-sm w-[calc(100%-2rem)] pointer-events-none space-y-2"></div>
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 bg-[#111114]/95 backdrop-blur-md border-b border-[#24242c]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/40 text-red-500 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+            <path d="M12 13v6" />
+            <path d="m9 16 3-3 3 3" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold text-[#f4f4f5] tracking-tight">Backup de Saves (Google Drive)</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">19 Jogos</span>
+          </div>
+          <p class="text-xs text-[#a1a1aa] truncate">
+            Pasta individual por jogo no Drive • Envio direto via OAuth 2.0 ou modo local com download datado
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" id="btnOpenGuideModal" class="inline-flex items-center gap-1.5 text-xs font-medium bg-[#16161b] hover:bg-zinc-800 text-zinc-200 border border-[#24242c] hover:border-red-500/40 px-3 py-2.5 rounded-xl transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <path d="M12 17h.01" />
+          </svg>
+          <span>Guia Client ID</span>
+        </button>
+
+        <button type="button" id="btnExportConfig" class="inline-flex items-center gap-1.5 text-xs font-medium bg-[#16161b] hover:bg-zinc-800 text-zinc-200 border border-[#24242c] hover:border-red-500/40 px-3 py-2.5 rounded-xl transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" x2="12" y1="15" y2="3" />
+          </svg>
+          <span>Exportar Config</span>
+        </button>
+
+        <button type="button" id="btnImportConfig" class="inline-flex items-center gap-1.5 text-xs font-medium bg-[#16161b] hover:bg-zinc-800 text-zinc-200 border border-[#24242c] hover:border-red-500/40 px-3 py-2.5 rounded-xl transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" x2="12" y1="3" y2="15" />
+          </svg>
+          <span>Importar Config</span>
+        </button>
+
+        <button type="button" id="btnOpenAddGameModal" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-red-500 hover:bg-red-600 text-white px-3.5 py-2.5 rounded-xl shadow-md shadow-red-950/40 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          <span>+ Adicionar Jogo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <input type="file" id="importJsonFileInput" accept=".json,application/json" class="hidden" />
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Barra de Conexão Google Drive OAuth 2.0 -->
+    <section class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center shrink-0 mt-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-base font-bold text-[#f4f4f5]">Conexão Google Drive (OAuth 2.0)</h2>
+              <span id="driveConnectionBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">
+                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                Modo Local / Desconectado
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#a1a1aa] mt-0.5">
+              Cole seu <span class="text-zinc-200 font-medium">Google Cloud OAuth Client ID</span> para conectar e criar/enviar direto nas pastas do Drive, ou opere em modo local com registro e download datado.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btnConnectDrive" class="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm shadow-red-950/40 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" x2="3" y1="12" y2="12" />
+            </svg>
+            <span id="connectBtnLabel">Conectar Google Drive</span>
+          </button>
+
+          <button type="button" id="btnCreateAllFolders" class="inline-flex items-center gap-1.5 bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+              <line x1="12" x2="12" y1="10" y2="16" />
+              <line x1="9" x2="15" y1="13" y2="13" />
+            </svg>
+            <span>Criar Pastas no Drive</span>
+          </button>
+
+          <button type="button" id="btnDisconnectDrive" class="hidden inline-flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+            <span>Desconectar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Aviso claro quando aberto em file:// ou origem bloqueada -->
+      <div id="originTroubleshootBox" class="hidden rounded-xl bg-red-950/60 border border-red-500/40 p-3.5 text-xs text-red-200 space-y-1">
+        <p class="font-bold text-red-300 flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" x2="12" y1="9" y2="13" />
+            <line x1="12" x2="12.01" y1="17" y2="17" />
+          </svg>
+          <span id="originTroubleshootTitle">Aviso de Origem / Autenticação Google</span>
+        </p>
+        <p id="originTroubleshootText" class="text-red-200/90 leading-relaxed"></p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-[#24242c] items-end">
+        <div class="md:col-span-6">
+          <label for="clientIdInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">
+            Google Cloud OAuth Client ID
+          </label>
+          <input
+            type="text"
+            id="clientIdInput"
+            placeholder="Ex: 247417215073-xxxx.apps.googleusercontent.com"
+            class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 px-3.5 py-2 text-xs sm:text-sm font-mono text-zinc-100 placeholder:text-zinc-600 outline-none transition"
+          />
+        </div>
+
+        <div class="md:col-span-4">
+          <label for="rootFolderInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">
+            Pasta Raiz "R-Hub Saves" (ID ou Link opcional)
+          </label>
+          <input
+            type="text"
+            id="rootFolderInput"
+            placeholder="Deixe vazio para criar 'R-Hub Saves' automaticamente"
+            class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 px-3.5 py-2 text-xs sm:text-sm font-mono text-zinc-100 placeholder:text-zinc-600 outline-none transition"
+          />
+        </div>
+
+        <div class="md:col-span-2">
+          <button type="button" id="btnSaveDriveSettings" class="w-full inline-flex items-center justify-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-[#24242c] hover:border-red-500/40 font-semibold text-xs px-3 py-2.5 rounded-xl transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            <span>Salvar Config</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-[#a1a1aa]">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+          <input type="checkbox" id="chkTimestampName" checked class="rounded border-zinc-700 bg-zinc-950 text-red-500 focus:ring-red-500" />
+          <span>Prefixar arquivos com data/hora (ex: <span class="font-mono text-zinc-300">2026-12-10_09-53_save.sav</span>)</span>
+        </label>
+        <span id="driveUserEmail" class="font-mono text-zinc-400"></span>
+      </div>
+    </section>
+
+    <!-- Métricas -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4">
+        <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Jogos Configurados</p>
+        <p id="statTotalGames" class="mt-1.5 text-2xl font-bold text-[#f4f4f5]">19</p>
+        <p class="text-xs text-zinc-500 mt-0.5">Com pasta individual</p>
+      </div>
+      <div class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4">
+        <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Pastas Vinculadas</p>
+        <p id="statLinkedFolders" class="mt-1.5 text-2xl font-bold text-red-500">0</p>
+        <p class="text-xs text-zinc-500 mt-0.5">Com ID/Link do Drive</p>
+      </div>
+      <div class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4">
+        <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Backups Realizados</p>
+        <p id="statBackupsCount" class="mt-1.5 text-2xl font-bold text-[#f4f4f5]">0</p>
+        <p class="text-xs text-zinc-500 mt-0.5">No histórico</p>
+      </div>
+      <div class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4">
+        <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Filtro Atual</p>
+        <p id="statFilteredGames" class="mt-1.5 text-2xl font-bold text-zinc-200">19</p>
+        <p id="statFilteredLabel" class="text-xs text-zinc-500 mt-0.5">Todos</p>
+      </div>
+    </section>
+
+    <!-- Busca e Abas de Categoria -->
+    <section class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4 space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-red-500">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="gameSearchInput"
+            placeholder="Buscar jogo, preset gráfico, V-Sync ou pasta..."
+            class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition"
+          />
+        </div>
+        <button type="button" id="btnResetFilters" class="inline-flex items-center justify-center gap-1.5 text-xs font-medium bg-[#111114] hover:bg-zinc-800 text-zinc-300 hover:text-red-400 border border-[#24242c] px-3.5 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+          <span>Limpar busca</span>
+        </button>
+      </div>
+
+      <div id="categoryTabs" class="flex flex-wrap items-center gap-2"></div>
+    </section>
+
+    <!-- Grade de Cartões dos 19 Jogos -->
+    <section>
+      <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      <div id="gamesEmptyState" class="hidden bg-[#16161b] border border-[#24242c] rounded-2xl p-10 text-center space-y-2">
+        <p class="text-base font-semibold text-zinc-100">Nenhum jogo encontrado para este filtro</p>
+        <p class="text-xs sm:text-sm text-[#a1a1aa]">Tente selecionar outra aba de categoria ou limpar a busca.</p>
+      </div>
+    </section>
+
+    <!-- Histórico de Backups -->
+    <section class="bg-[#16161b] border border-[#24242c] rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-base font-bold text-[#f4f4f5]">Histórico de Backups</h2>
+            <p class="text-xs text-[#a1a1aa]">Registros de envio ao Google Drive e pacotes locais gerados por jogo.</p>
+          </div>
+        </div>
+
+        <button type="button" id="btnClearHistory" class="inline-flex items-center gap-1.5 text-xs font-medium text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-3 py-2 rounded-xl transition cursor-pointer">
+          <span>Limpar histórico</span>
+        </button>
+      </div>
+
+      <div id="historyList" class="divide-y divide-[#24242c] rounded-xl border border-[#24242c] bg-[#09090b] max-h-80 overflow-y-auto">
+        <div id="historyEmpty" class="p-6 text-center text-xs sm:text-sm text-zinc-500">
+          Nenhum backup realizado ainda. Clique em "Fazer Backup do Save" em qualquer cartão acima.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: FAZER BACKUP DO SAVE DE UM JOGO -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-[#16161b] border border-[#24242c] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-[#24242c] bg-[#111114] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" x2="12" y1="3" y2="15" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h3 id="backupModalGameName" class="text-base font-bold text-[#f4f4f5] truncate">Backup do Save</h3>
+            <p id="backupModalFolderInfo" class="text-xs text-red-400 font-mono truncate">Pasta: ...</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseBackupModal" class="p-2 rounded-xl text-[#a1a1aa] hover:text-white hover:bg-zinc-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <input type="hidden" id="backupTargetGameId" value="" />
+
+        <div class="rounded-xl bg-[#09090b] border border-[#24242c] p-3 text-xs text-[#a1a1aa] space-y-1">
+          <p><span class="text-zinc-200 font-semibold">Grupo:</span> <span id="backupModalCategory"></span></p>
+          <p><span class="text-zinc-200 font-semibold">Preset Gráfico:</span> <span id="backupModalSpecs"></span></p>
+          <p><span class="text-zinc-200 font-semibold">Destino:</span> <span id="backupModalTargetDisplay" class="font-mono text-red-300"></span></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-[#24242c] hover:border-red-500/70 bg-[#09090b] cursor-pointer transition text-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            <span class="text-xs font-semibold text-zinc-100">Selecionar arquivo(s) de save</span>
+            <span class="text-[11px] text-zinc-500">Permite múltiplos arquivos</span>
+            <input type="file" id="saveFilesInput" multiple class="hidden" />
+          </label>
+
+          <label class="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-[#24242c] hover:border-red-500/70 bg-[#09090b] cursor-pointer transition text-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+            </svg>
+            <span class="text-xs font-semibold text-zinc-100">Selecionar pasta de save</span>
+            <span class="text-[11px] text-zinc-500">Todos os arquivos internos</span>
+            <input type="file" id="saveFolderInput" webkitdirectory directory multiple class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-zinc-300">Arquivos selecionados:</span>
+            <span id="selectedFilesCount" class="text-red-400 font-semibold">0 arquivos</span>
+          </div>
+          <div id="selectedFilesPreview" class="rounded-xl border border-[#24242c] bg-[#09090b] p-3 max-h-36 overflow-y-auto text-xs font-mono text-[#a1a1aa]">
+            Nenhum arquivo selecionado ainda.
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+          <input type="checkbox" id="chkDownloadLocalCopy" checked class="rounded border-zinc-700 bg-zinc-950 text-red-500 focus:ring-red-500" />
+          <span>No modo local (desconectado), baixar também os arquivos renomeados com data/hora</span>
+        </label>
+
+        <div id="backupModalStatus" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+
+        <div class="pt-2 border-t border-[#24242c] flex flex-wrap items-center justify-end gap-2">
+          <button type="button" id="btnCancelBackupModal" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition cursor-pointer">
+            Fechar
+          </button>
+          <button type="button" id="btnConfirmUploadBackup" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-red-500 hover:bg-red-600 text-white shadow-md shadow-red-950/40 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              <path d="M12 13v6" />
+              <path d="m9 16 3-3 3 3" />
+            </svg>
+            <span id="btnConfirmUploadLabel">Fazer Backup Agora</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONFIGURAR PASTA DO JOGO NO DRIVE -->
+  <div id="folderConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-[#16161b] border border-[#24242c] rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-[#24242c] bg-[#111114] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-[#f4f4f5] truncate">Configurar Pasta no Drive</h3>
+            <p id="folderConfigGameTitle" class="text-xs text-[#a1a1aa] truncate">Jogo</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseFolderModal" class="p-2 rounded-xl text-[#a1a1aa] hover:text-white hover:bg-zinc-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="folderConfigForm" class="p-5 space-y-4">
+        <input type="hidden" id="folderConfigGameId" value="" />
+
+        <div>
+          <label for="folderNameInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">
+            Nome da pasta dedicada
+          </label>
+          <input
+            type="text"
+            id="folderNameInput"
+            required
+            class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3.5 py-2.5 text-sm text-zinc-100 outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="folderIdOrUrlInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">
+            Link completo ou ID da pasta no Google Drive
+          </label>
+          <input
+            type="text"
+            id="folderIdOrUrlInput"
+            placeholder="https://drive.google.com/drive/folders/... ou ID puro"
+            class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder:text-zinc-600 outline-none"
+          />
+          <p class="text-[11px] text-zinc-500 mt-1">
+            Cole a URL da pasta ou apenas o ID — o sistema extrai o identificador automaticamente.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" id="btnAutoCreateSingleFolder" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 px-3.5 py-2 rounded-xl transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" x2="12" y1="5" y2="19" />
+              <line x1="5" x2="19" y1="12" y2="12" />
+            </svg>
+            <span>Criar esta pasta no Drive</span>
+          </button>
+
+          <a id="driveFolderExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-xs font-semibold text-red-400 hover:text-red-300 underline">
+            Abrir Pasta no Drive
+          </a>
+        </div>
+
+        <div class="pt-3 border-t border-[#24242c] flex items-center justify-end gap-2">
+          <button type="button" id="btnCancelFolderModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition cursor-pointer">
+            Salvar Pasta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADICIONAR NOVO JOGO -->
+  <div id="addGameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-[#16161b] border border-[#24242c] rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-[#24242c] bg-[#111114] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+          </span>
+          <h3 class="text-base font-bold text-[#f4f4f5]">Adicionar Novo Jogo</h3>
+        </div>
+        <button type="button" id="btnCloseAddGameModal" class="p-2 rounded-xl text-[#a1a1aa] hover:text-white hover:bg-zinc-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addGameForm" class="p-5 space-y-4">
+        <div>
+          <label for="newGameTitle" class="block text-xs font-semibold text-zinc-300 mb-1.5">Nome do jogo <span class="text-red-500">*</span></label>
+          <input type="text" id="newGameTitle" required placeholder="Ex: Cyberpunk 2077 (2020)" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3.5 py-2.5 text-sm text-zinc-100 outline-none" />
+        </div>
+
+        <div>
+          <label for="newGameCategory" class="block text-xs font-semibold text-zinc-300 mb-1.5">Categoria</label>
+          <select id="newGameCategory" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3.5 py-2.5 text-sm text-zinc-100 outline-none">
+            <option value="Principais">Principais</option>
+            <option value="Recomp’s">Recomp’s</option>
+            <option value="Não instalados">Não instalados</option>
+            <option value="SSD - Reserve">SSD - Reserve</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="newGameSpecs" class="block text-xs font-semibold text-zinc-300 mb-1.5">Preset Gráfico / Observações</label>
+          <input type="text" id="newGameSpecs" placeholder="Ex: 1080p - Alto - V-Sync Nvidia on" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3.5 py-2.5 text-sm text-zinc-100 outline-none" />
+        </div>
+
+        <div>
+          <label for="newGameFolderId" class="block text-xs font-semibold text-zinc-300 mb-1.5">Link ou ID da pasta no Drive (opcional)</label>
+          <input type="text" id="newGameFolderId" placeholder="Cole o link da pasta ou deixe vazio" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-zinc-100 outline-none" />
+        </div>
+
+        <div class="pt-3 border-t border-[#24242c] flex items-center justify-end gap-2">
+          <button type="button" id="btnCancelAddGame" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition cursor-pointer">
+            Salvar Jogo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: GUIA CLIENT ID & MULTI-CONTA -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="bg-[#16161b] border border-[#24242c] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-[#24242c] bg-[#111114] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <path d="M12 17h.01" />
+            </svg>
+          </span>
+          <h3 class="text-base font-bold text-[#f4f4f5]">Guia Client ID & Uso Entre Duas Contas Google</h3>
+        </div>
+        <button type="button" id="btnCloseGuideModal" class="p-2 rounded-xl text-[#a1a1aa] hover:text-white hover:bg-zinc-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm text-zinc-300 leading-relaxed max-h-[80vh] overflow-y-auto">
+        <div class="rounded-xl bg-[#09090b] border border-[#24242c] p-3 space-y-1">
+          <p class="font-bold text-red-400">1. Origens JavaScript Autorizadas (Obrigatório)</p>
+          <p class="text-xs text-[#a1a1aa]">
+            O Google Cloud <strong>não aceita</strong> arquivos abertos direto como <code class="text-zinc-200">file:///...</code> para login OAuth. Hospede o R-Hub em <code class="text-zinc-200">http://localhost:8080</code> ou em um link <code class="text-zinc-200">https://...</code> (ex.: Netlify Drop) e cadastre essa exata origem (sem barra no final) em <em>APIs e Serviços &gt; Credenciais &gt; Origens JavaScript autorizadas</em>.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-[#09090b] border border-[#24242c] p-3 space-y-1">
+          <p class="font-bold text-red-400">2. Usuários de Teste (Quando a API está em outra conta Google)</p>
+          <p class="text-xs text-[#a1a1aa]">
+            Na conta onde você criou o projeto do Google Cloud, acesse <em>Tela de permissão OAuth &gt; Usuários de teste</em> e clique em <strong>+ Adicionar usuários</strong> para cadastrar o e-mail da conta que vai fazer login no R-Hub.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-[#09090b] border border-[#24242c] p-3 space-y-1">
+          <p class="font-bold text-red-400">3. Compartilhamento da Pasta no Google Drive</p>
+          <p class="text-xs text-[#a1a1aa]">
+            No Google Drive da conta onde ficarão os backups, compartilhe a pasta raiz <strong>R-Hub Saves</strong> (ou cada pasta individual) com permissão de <strong>Editor</strong> para o e-mail que fará o login no app.
+          </p>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="button" id="btnOkGuideModal" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition cursor-pointer">
+            Entendi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: CONFIRMAÇÃO INTERNA -->
+  <div id="confirmDialogModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-[#16161b] border border-[#24242c] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" x2="12" y1="9" y2="13" />
+            <line x1="12" x2="12.01" y1="17" y2="17" />
+          </svg>
+        </div>
+        <div>
+          <h4 id="confirmDialogTitle" class="text-base font-bold text-[#f4f4f5]">Confirmar</h4>
+          <p id="confirmDialogMsg" class="text-xs sm:text-sm text-[#a1a1aa] mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btnConfirmDialogCancel" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" id="btnConfirmDialogOk" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition cursor-pointer">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer><\/script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'r_hub_v2_saves_drive';
+      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const CATEGORIES = ['Todos', 'Principais', 'Recomp’s', 'Não instalados', 'SSD - Reserve'];
+
+      // Exatamente os 19 jogos solicitados nas 4 categorias
+      const INITIAL_GAMES = [
+        // Principais (11)
+        {
+          id: 'ac4-black-flag-2014',
+          name: 'Assassin’s Creed IV Black Flag (2014)',
+          category: 'Principais',
+          specs: '1080p - Muito alto/Alto - V-Sync Nvidia on',
+          folderName: 'Saves - Assassin’s Creed IV Black Flag (2014)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'aot2-final-battle-2019',
+          name: 'Attack On Titan 2 Final Battle (2019)',
+          category: 'Principais',
+          specs: '1080p - Tudo alto - Sombras Alto - Sem desfoque de movimento, sem profundidade de campo e sem oclusão de ambiente - V-Sync Nvidia on',
+          folderName: 'Saves - Attack On Titan 2 Final Battle (2019)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'batman-arkham-knight-2015',
+          name: 'Batman Arkham Knight (2015)',
+          category: 'Principais',
+          specs: '900/1080p - Texturas alto - Sombras normal - Nível de detalhe alto - Sem aberração cromática, granulado de filme e desfoque de movimento - Anisotrópico 16x - Sem Nvidia gameworks - V-Sync Nvidia on',
+          folderName: 'Saves - Batman Arkham Knight (2015)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'db-xenoverse-2-2016',
+          name: 'Dragon Ball Xenoverse 2 (2016)',
+          category: 'Principais',
+          specs: '1080p - Tudo alto - Desfoque de movimento e profundidade de campo desativado - Graficos aprimorados ativados - V-Sync Nvidia on',
+          folderName: 'Saves - Dragon Ball Xenoverse 2 (2016)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'kimetsu-hinokami-2021',
+          name: 'Kimetsu No Yaiba Hinokami Chronicles (2021)',
+          category: 'Principais',
+          specs: '1080p - Antialiasing alto - Texturas máximo - Sombras máximo - Desfoque médio - Brilho intenso Alto - V-Sync Nvidia on',
+          folderName: 'Saves - Kimetsu No Yaiba Hinokami Chronicles (2021)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'kimetsu-hinokami-2-2025',
+          name: 'Kimetsu No Yaiba Hinokami Chronicles 2 (2025)',
+          category: 'Principais',
+          specs: '1080p - Antialiasing alto - Texturas máximo - Sombras máximo - Desfoque médio - Brilho intenso Alto - V-Sync Nvidia on',
+          folderName: 'Saves - Kimetsu No Yaiba Hinokami Chronicles 2 (2025)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'mgs5-phantom-pain-2015',
+          name: 'Metal Gear Solid V The Phantom Pain (2015)',
+          category: 'Principais',
+          specs: '1080p - Tudo muito alto - Desfoque de movimento e profundidade de campo desativado - V-Sync Nvidia on',
+          folderName: 'Saves - Metal Gear Solid V The Phantom Pain (2015)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 're2-remake-rt-2019',
+          name: 'Resident Evil 2 Remake RT (2019)',
+          category: 'Principais',
+          specs: '900p - Texturas Alto 0,25 - Malha Máximo - Sem FSR - Anisotropic 16x - SSAO - Sombras Alto - Com sombras de contato - Sem reflexos no espaço da tela - Sem iluminação volumétrica - Bloom e Lens Flare on - Sem Profundidade de campo - Sem desfoque de movimento - Sem granulado de filme - Sem aberração cromática - V-Sync Nvidia on',
+          folderName: 'Saves - Resident Evil 2 Remake RT (2019)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 're3-remake-rt-2020',
+          name: 'Resident Evil 3 Remake RT (2020)',
+          category: 'Principais',
+          specs: '900p - Texturas Alto 0,25 - Malha Máximo - Sem FSR - Anisotropic 16x - SSAO - Sombras Alto - Com sombras de contato - Sem reflexos no espaço da tela - Sem iluminação volumétrica - Bloom e Lens Flare on - Sem Profundidade de campo - Sem desfoque de movimento - Sem granulado de filme - Sem aberração cromática - V-Sync Nvidia on',
+          folderName: 'Saves - Resident Evil 3 Remake RT (2020)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'sw-jedi-fallen-order',
+          name: 'Star Wars Jedi Fallen Order',
+          category: 'Principais',
+          specs: '1080p - V-Sync Nvidia on',
+          folderName: 'Saves - Star Wars Jedi Fallen Order',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'sw-squadrons-2020',
+          name: 'Star Wars Squadrons (2020)',
+          category: 'Principais',
+          specs: '1080p - Textura ultra - Iluminação ultra - Sombras alto - Sombras espaço da tela ligado - Efeitos ultra - Qualidade volumétrica alto - Pós processamento baixo - Malha ultra - Antisserrilhamento TAA Alto - Oclusão ambiental alto - V-Sync Nvidia on',
+          folderName: 'Saves - Star Wars Squadrons (2020)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+
+        // Recomp’s (3)
+        {
+          id: 'pokemon-brilliant-diamond-ddpre',
+          name: 'Pokémon Brilliant Diamond (dDPRE)',
+          category: 'Recomp’s',
+          specs: '1080p - 100% funcional - V-Sync Nvidia on',
+          folderName: 'Saves - Pokémon Brilliant Diamond (dDPRE)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'pokemon-legends-arceus-recomp',
+          name: 'Pokémon Legends Arceus (PokeL-ARecomp)',
+          category: 'Recomp’s',
+          specs: '1080p - 95% funcional - V-Sync Nvidia on',
+          folderName: 'Saves - Pokémon Legends Arceus (PokeL-ARecomp)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'zelda-tears-of-the-kingdom',
+          name: 'The Legend of Zelda Tears of the Kingdom',
+          category: 'Recomp’s',
+          specs: '1080p - 97% Alguns bugs visuais - V-Sync Nvidia on',
+          folderName: 'Saves - The Legend of Zelda Tears of the Kingdom',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+
+        // Não instalados (2)
+        {
+          id: 'pokemon-legends-za-recomp-2025',
+          name: 'Pokémon Legends Z-A (ZA Recomp 2025)',
+          category: 'Não instalados',
+          specs: '1080p - 90% funcional - V-Sync Nvidia on',
+          folderName: 'Saves - Pokémon Legends Z-A (ZA Recomp 2025)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'zelda-breath-of-the-wild-2017',
+          name: 'The Legend of Zelda Breath of the Wild (2017)',
+          category: 'Não instalados',
+          specs: '1080p - 100% funcional - V-Sync Nvidia on',
+          folderName: 'Saves - The Legend of Zelda Breath of the Wild (2017)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+
+        // SSD - Reserve (3)
+        {
+          id: 'sand-land-ssd-reserve',
+          name: 'Sand Land',
+          category: 'SSD - Reserve',
+          specs: 'Preset personalizado - V-Sync Nvidia on',
+          folderName: 'Saves - Sand Land',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'scarlet-nexus-2021',
+          name: 'Scarlet Nexus (2021)',
+          category: 'SSD - Reserve',
+          specs: '1080p - FXAA - Tudo alto - Sem Profundidade de campo - Sem desfoque de movimento - V-Sync Nvidia on',
+          folderName: 'Saves - Scarlet Nexus (2021)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        },
+        {
+          id: 'sonic-frontiers-2022',
+          name: 'Sonic Frontiers (2022)',
+          category: 'SSD - Reserve',
+          specs: '900p - Escala 100% - 60 Fps - TAA - Oclusão on - Reflexão local on - Bloom alto - Volumétrica alto - Sombras alto - V-Sync Nvidia on',
+          folderName: 'Saves - Sonic Frontiers (2022)',
+          folderId: '',
+          lastBackupAt: null,
+          lastBackupFilesCount: 0
+        }
+      ];
+
+      let state = {
+        clientId: '',
+        rootFolderId: '',
+        timestampName: true,
+        games: [],
+        history: []
+      };
+
+      let googleAccessToken = null;
+      let googleUserEmail = '';
+      let activeCategory = 'Todos';
+      let searchTerm = '';
+      let stagedFiles = [];
+      let confirmCallback = null;
+
+      const els = {
+        toastContainer: document.getElementById('toastContainer'),
+        driveConnectionBadge: document.getElementById('driveConnectionBadge'),
+        originTroubleshootBox: document.getElementById('originTroubleshootBox'),
+        originTroubleshootTitle: document.getElementById('originTroubleshootTitle'),
+        originTroubleshootText: document.getElementById('originTroubleshootText'),
+        clientIdInput: document.getElementById('clientIdInput'),
+        rootFolderInput: document.getElementById('rootFolderInput'),
+        chkTimestampName: document.getElementById('chkTimestampName'),
+        driveUserEmail: document.getElementById('driveUserEmail'),
+        btnConnectDrive: document.getElementById('btnConnectDrive'),
+        connectBtnLabel: document.getElementById('connectBtnLabel'),
+        btnCreateAllFolders: document.getElementById('btnCreateAllFolders'),
+        btnDisconnectDrive: document.getElementById('btnDisconnectDrive'),
+        btnSaveDriveSettings: document.getElementById('btnSaveDriveSettings'),
+
+        statTotalGames: document.getElementById('statTotalGames'),
+        statLinkedFolders: document.getElementById('statLinkedFolders'),
+        statBackupsCount: document.getElementById('statBackupsCount'),
+        statFilteredGames: document.getElementById('statFilteredGames'),
+        statFilteredLabel: document.getElementById('statFilteredLabel'),
+
+        gameSearchInput: document.getElementById('gameSearchInput'),
+        btnResetFilters: document.getElementById('btnResetFilters'),
+        categoryTabs: document.getElementById('categoryTabs'),
+        gamesGrid: document.getElementById('gamesGrid'),
+        gamesEmptyState: document.getElementById('gamesEmptyState'),
+
+        historyList: document.getElementById('historyList'),
+        historyEmpty: document.getElementById('historyEmpty'),
+        btnClearHistory: document.getElementById('btnClearHistory'),
+
+        importJsonFileInput: document.getElementById('importJsonFileInput'),
+
+        backupModal: document.getElementById('backupModal'),
+        backupTargetGameId: document.getElementById('backupTargetGameId'),
+        backupModalGameName: document.getElementById('backupModalGameName'),
+        backupModalFolderInfo: document.getElementById('backupModalFolderInfo'),
+        backupModalCategory: document.getElementById('backupModalCategory'),
+        backupModalSpecs: document.getElementById('backupModalSpecs'),
+        backupModalTargetDisplay: document.getElementById('backupModalTargetDisplay'),
+        saveFilesInput: document.getElementById('saveFilesInput'),
+        saveFolderInput: document.getElementById('saveFolderInput'),
+        selectedFilesCount: document.getElementById('selectedFilesCount'),
+        selectedFilesPreview: document.getElementById('selectedFilesPreview'),
+        chkDownloadLocalCopy: document.getElementById('chkDownloadLocalCopy'),
+        backupModalStatus: document.getElementById('backupModalStatus'),
+        btnCloseBackupModal: document.getElementById('btnCloseBackupModal'),
+        btnCancelBackupModal: document.getElementById('btnCancelBackupModal'),
+        btnConfirmUploadBackup: document.getElementById('btnConfirmUploadBackup'),
+        btnConfirmUploadLabel: document.getElementById('btnConfirmUploadLabel'),
+
+        folderConfigModal: document.getElementById('folderConfigModal'),
+        folderConfigGameId: document.getElementById('folderConfigGameId'),
+        folderConfigGameTitle: document.getElementById('folderConfigGameTitle'),
+        folderConfigForm: document.getElementById('folderConfigForm'),
+        folderNameInput: document.getElementById('folderNameInput'),
+        folderIdOrUrlInput: document.getElementById('folderIdOrUrlInput'),
+        btnAutoCreateSingleFolder: document.getElementById('btnAutoCreateSingleFolder'),
+        driveFolderExternalLink: document.getElementById('driveFolderExternalLink'),
+        btnCloseFolderModal: document.getElementById('btnCloseFolderModal'),
+        btnCancelFolderModal: document.getElementById('btnCancelFolderModal'),
+
+        addGameModal: document.getElementById('addGameModal'),
+        addGameForm: document.getElementById('addGameForm'),
+        newGameTitle: document.getElementById('newGameTitle'),
+        newGameCategory: document.getElementById('newGameCategory'),
+        newGameSpecs: document.getElementById('newGameSpecs'),
+        newGameFolderId: document.getElementById('newGameFolderId'),
+        btnCloseAddGameModal: document.getElementById('btnCloseAddGameModal'),
+        btnCancelAddGame: document.getElementById('btnCancelAddGame'),
+
+        guideModal: document.getElementById('guideModal'),
+        btnOpenGuideModal: document.getElementById('btnOpenGuideModal'),
+        btnCloseGuideModal: document.getElementById('btnCloseGuideModal'),
+        btnOkGuideModal: document.getElementById('btnOkGuideModal'),
+
+        confirmDialogModal: document.getElementById('confirmDialogModal'),
+        confirmDialogTitle: document.getElementById('confirmDialogTitle'),
+        confirmDialogMsg: document.getElementById('confirmDialogMsg'),
+        btnConfirmDialogCancel: document.getElementById('btnConfirmDialogCancel'),
+        btnConfirmDialogOk: document.getElementById('btnConfirmDialogOk')
+      };
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, isError = false) {
+        const div = document.createElement('div');
+        div.className = \`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium shadow-xl border transition \${
+          isError
+            ? 'bg-red-950/95 text-red-200 border-red-500/40'
+            : 'bg-zinc-900/95 text-zinc-100 border-zinc-700'
+        }\`;
+        div.innerHTML = \`<span class="w-2 h-2 rounded-full \${isError ? 'bg-red-400' : 'bg-red-500'} shrink-0"></span><span>\${escapeHtml(message)}</span>\`;
+        els.toastContainer.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          setTimeout(() => div.remove(), 220);
+        }, 2800);
+      }
+
+      function openConfirm(title, message, onOk) {
+        els.confirmDialogTitle.textContent = title;
+        els.confirmDialogMsg.textContent = message;
+        confirmCallback = onOk;
+        els.confirmDialogModal.classList.remove('hidden');
+        els.confirmDialogModal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        els.confirmDialogModal.classList.add('hidden');
+        els.confirmDialogModal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function extractDriveFolderId(input) {
+        const trimmed = String(input || '').trim();
+        if (!trimmed) return '';
+        const match = trimmed.match(/folders\\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) return match[1];
+        const idParamMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
+        return trimmed;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.games = INITIAL_GAMES.map((g) => ({ ...g }));
+            saveState();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          state = {
+            clientId: parsed.clientId || '',
+            rootFolderId: parsed.rootFolderId || '',
+            timestampName: parsed.timestampName !== undefined ? Boolean(parsed.timestampName) : true,
+            games: Array.isArray(parsed.games) && parsed.games.length ? parsed.games : INITIAL_GAMES.map((g) => ({ ...g })),
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        } catch (err) {
+          state.games = INITIAL_GAMES.map((g) => ({ ...g }));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Não foi possível salvar no armazenamento local.', true);
+        }
+      }
+
+      function showOriginAlert(title, text) {
+        els.originTroubleshootTitle.textContent = title;
+        els.originTroubleshootText.textContent = text;
+        els.originTroubleshootBox.classList.remove('hidden');
+      }
+
+      function checkCurrentOriginHealth() {
+        const proto = window.location.protocol;
+        const origin = window.location.origin;
+        if (proto === 'file:' || origin === 'null') {
+          showOriginAlert(
+            'Arquivo aberto localmente via file:// (Login OAuth do Google bloqueado pelo navegador)',
+            'O Google Cloud OAuth 2.0 não autoriza arquivos abertos direto pelo caminho file://. Para conectar sua conta do Google Drive, abra o R-Hub por meio de http://localhost ou publique em um link https:// (ex.: Netlify Drop) e cadastre essa exata URL em "Origens JavaScript autorizadas" no Google Cloud. Enquanto isso, você já pode usar o Modo Local abaixo!'
+          );
+        }
+      }
+
+      function updateDriveConnectionUI() {
+        const connected = Boolean(googleAccessToken);
+        if (connected) {
+          els.driveConnectionBadge.className =
+            'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/35';
+          els.driveConnectionBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>Google Drive Conectado';
+          els.connectBtnLabel.textContent = 'Reconectar Conta';
+          els.btnDisconnectDrive.classList.remove('hidden');
+          els.driveUserEmail.textContent = googleUserEmail ? \`Conta: \${googleUserEmail}\` : 'Token OAuth ativo';
+          els.originTroubleshootBox.classList.add('hidden');
+        } else {
+          els.driveConnectionBadge.className =
+            'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700';
+          els.driveConnectionBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span>Modo Local / Desconectado';
+          els.connectBtnLabel.textContent = 'Conectar Google Drive';
+          els.btnDisconnectDrive.classList.add('hidden');
+          els.driveUserEmail.textContent = '';
+        }
+      }
+
+      function connectGoogleDrive() {
+        const clientId = els.clientIdInput.value.trim();
+        state.clientId = clientId;
+        state.rootFolderId = extractDriveFolderId(els.rootFolderInput.value);
+        saveState();
+
+        if (!clientId) {
+          showToast('Cole seu Google Cloud OAuth Client ID primeiro.', true);
+          els.clientIdInput.focus();
+          return;
+        }
+
+        const proto = window.location.protocol;
+        const origin = window.location.origin;
+        if (proto === 'file:' || origin === 'null') {
+          showOriginAlert(
+            'Origem file:// não suportada pelo Google OAuth',
+            'O navegador abriu este arquivo via file://. Hospede o R-Hub em http://localhost ou https:// e adicione a origem em "Origens JavaScript autorizadas" no Google Cloud Console.'
+          );
+          showToast('OAuth bloqueado em file://. Veja o aviso em vermelho acima.', true);
+          return;
+        }
+
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          showOriginAlert(
+            'SDK do Google Identity Services indisponível',
+            'Não foi possível carregar accounts.google.com/gsi/client. Verifique sua conexão com a internet ou se alguma extensão/firewall está bloqueando accounts.google.com.'
+          );
+          showToast('Biblioteca do Google não carregada.', true);
+          return;
+        }
+
+        try {
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: DRIVE_SCOPE,
+            error_callback: (err) => {
+              showOriginAlert(
+                'Erro de Autorização Google OAuth',
+                \`Detalhes: \${err?.type || 'popup_closed_or_blocked'}. Verifique se a origem "\${origin}" está cadastrada em Origens JavaScript autorizadas e se o e-mail está em Usuários de Teste no Google Cloud.\`
+              );
+            },
+            callback: async (resp) => {
+              if (resp && resp.access_token) {
+                googleAccessToken = resp.access_token;
+                updateDriveConnectionUI();
+                showToast('Conectado ao Google Drive com sucesso!');
+
+                try {
+                  const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                    headers: { Authorization: \`Bearer \${googleAccessToken}\` }
+                  });
+                  if (res.ok) {
+                    const info = await res.json();
+                    if (info.email) {
+                      googleUserEmail = info.email;
+                      updateDriveConnectionUI();
+                    }
+                  }
+                } catch (_) {}
+              } else {
+                showToast('Autorização do Google não concluída.', true);
+              }
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: 'consent' });
+        } catch (err) {
+          showOriginAlert(
+            'Falha ao iniciar conexão com Google Drive',
+            \`\${err.message}. Confira se a origem "\${origin}" está autorizada no Google Cloud Console.\`
+          );
+        }
+      }
+
+      function disconnectGoogleDrive() {
+        googleAccessToken = null;
+        googleUserEmail = '';
+        updateDriveConnectionUI();
+        showToast('Desconectado do Google Drive.');
+      }
+
+      async function createDriveFolderApi(folderName, parentFolderId = '') {
+        const metadata = {
+          name: folderName,
+          mimeType: 'application/vnd.google-apps.folder'
+        };
+        if (parentFolderId) {
+          metadata.parents = [parentFolderId];
+        }
+
+        const res = await fetch('https://www.googleapis.com/drive/v3/files?fields=id,name,webViewLink', {
+          method: 'POST',
+          headers: {
+            Authorization: \`Bearer \${googleAccessToken}\`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(metadata)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error?.message || \`Erro HTTP \${res.status}\`);
+        }
+        return res.json();
+      }
+
+      async function uploadFileToDriveApi(file, targetFileName, folderId) {
+        const metadata = { name: targetFileName };
+        if (folderId) {
+          metadata.parents = [folderId];
+        }
+
+        const boundary = '-------RHubDriveBoundary' + Date.now();
+        const delimiter = \`\\r\\n--\${boundary}\\r\\n\`;
+        const closeDelimiter = \`\\r\\n--\${boundary}--\`;
+
+        const metaPart = \`Content-Type: application/json; charset=UTF-8\\r\\n\\r\\n\` + JSON.stringify(metadata);
+        const fileBuffer = await file.arrayBuffer();
+
+        const blob = new Blob(
+          [
+            delimiter + metaPart + \`\\r\\nContent-Type: \${file.type || 'application/octet-stream'}\\r\\n\\r\\n\`,
+            new Uint8Array(fileBuffer),
+            closeDelimiter
+          ],
+          { type: \`multipart/related; boundary="\${boundary}"\` }
+        );
+
+        const res = await fetch(
+          'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',
+          {
+            method: 'POST',
+            headers: { Authorization: \`Bearer \${googleAccessToken}\` },
+            body: blob
+          }
+        );
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error?.message || \`Erro no upload HTTP \${res.status}\`);
+        }
+        return res.json();
+      }
+
+      function formatTimestampPrefix() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return \`\${now.getFullYear()}-\${pad(now.getMonth() + 1)}-\${pad(now.getDate())}_\${pad(now.getHours())}-\${pad(now.getMinutes())}\`;
+      }
+
+      function formatDisplayDate(isoStr) {
+        if (!isoStr) return 'Nunca';
+        try {
+          return new Date(isoStr).toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch (_) {
+          return isoStr;
+        }
+      }
+
+      function renderTabs() {
+        els.categoryTabs.innerHTML = CATEGORIES.map((cat) => {
+          const count = cat === 'Todos' ? state.games.length : state.games.filter((g) => g.category === cat).length;
+          const active = activeCategory === cat;
+          return \`
+            <button
+              type="button"
+              data-cat="\${escapeHtml(cat)}"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer \${
+                active
+                  ? 'bg-red-500 text-white shadow-sm shadow-red-950/40'
+                  : 'bg-[#111114] hover:bg-zinc-800 text-zinc-300 border border-[#24242c]'
+              }"
+            >
+              <span>\${escapeHtml(cat)}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] \${
+                active ? 'bg-black/25 text-white' : 'bg-zinc-800 text-zinc-400'
+              }">\${count}</span>
+            </button>
+          \`;
+        }).join('');
+
+        els.categoryTabs.querySelectorAll('[data-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.getAttribute('data-cat') || 'Todos';
+            renderTabs();
+            renderGames();
+          });
+        });
+      }
+
+      function renderGames() {
+        const q = searchTerm.trim().toLowerCase();
+
+        const filtered = state.games.filter((game) => {
+          const catOk = activeCategory === 'Todos' || game.category === activeCategory;
+          const searchOk =
+            !q ||
+            game.name.toLowerCase().includes(q) ||
+            (game.specs || '').toLowerCase().includes(q) ||
+            (game.folderName || '').toLowerCase().includes(q) ||
+            (game.folderId || '').toLowerCase().includes(q);
+          return catOk && searchOk;
+        });
+
+        const linkedCount = state.games.filter((g) => Boolean((g.folderId || '').trim())).length;
+        els.statTotalGames.textContent = String(state.games.length);
+        els.statLinkedFolders.textContent = String(linkedCount);
+        els.statBackupsCount.textContent = String(state.history.length);
+        els.statFilteredGames.textContent = String(filtered.length);
+        els.statFilteredLabel.textContent = activeCategory;
+
+        if (!filtered.length) {
+          els.gamesGrid.innerHTML = '';
+          els.gamesEmptyState.classList.remove('hidden');
+          return;
+        }
+
+        els.gamesEmptyState.classList.add('hidden');
+
+        els.gamesGrid.innerHTML = filtered
+          .map((game) => {
+            const hasFolderId = Boolean((game.folderId || '').trim());
+            const folderBadge = hasFolderId
+              ? \`<span class="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-lg truncate max-w-[165px]" title="ID: \${escapeHtml(game.folderId)}">
+                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                   ID: \${escapeHtml(game.folderId)}
+                 </span>\`
+              : \`<span class="inline-flex items-center gap-1 text-[11px] text-[#a1a1aa] bg-[#111114] border border-[#24242c] px-2 py-0.5 rounded-lg">
+                   <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+                   Sem ID vinculado
+                 </span>\`;
+
+            const openDriveBtn = hasFolderId
+              ? \`<a href="https://drive.google.com/drive/folders/\${encodeURIComponent(game.folderId)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-2 py-1 rounded-lg transition" title="Abrir pasta deste jogo no Google Drive">
+                   <span>Abrir Pasta</span>
+                 </a>\`
+              : '';
+
+            return \`
+              <article class="bg-[#16161b] hover:bg-[#1a1a20] border border-[#24242c] hover:border-red-500/45 rounded-2xl p-5 flex flex-col justify-between gap-4 transition shadow-sm">
+                <div class="space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-red-500/10 text-red-400 border border-red-500/25">
+                      \${escapeHtml(game.category)}
+                    </span>
+
+                    <div class="flex items-center gap-1.5">
+                      \${openDriveBtn}
+                      <button
+                        type="button"
+                        data-config-folder-id="\${escapeHtml(game.id)}"
+                        class="inline-flex items-center gap-1 text-xs font-medium text-zinc-300 hover:text-red-400 bg-[#111114] hover:bg-zinc-800 border border-[#24242c] px-2.5 py-1.5 rounded-xl transition cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+                        </svg>
+                        <span>Pasta</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 class="text-base font-bold text-[#f4f4f5] leading-snug">\${escapeHtml(game.name)}</h3>
+                    <p class="text-xs text-[#a1a1aa] mt-1.5 leading-relaxed">\${escapeHtml(game.specs || '')}</p>
+                  </div>
+
+                  <div class="rounded-xl bg-[#09090b] border border-[#24242c] p-3 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-medium text-zinc-500">Pasta no Drive:</span>
+                      \${folderBadge}
+                    </div>
+                    <p class="text-xs font-mono text-zinc-200 truncate" title="\${escapeHtml(game.folderName)}">
+                      \${escapeHtml(game.folderName || \`Saves - \${game.name}\`)}
+                    </p>
+                    <p class="text-[11px] text-zinc-500">
+                      Último backup: <span class="text-zinc-300">\${escapeHtml(formatDisplayDate(game.lastBackupAt))}</span>
+                      \${game.lastBackupFilesCount ? \`(\${game.lastBackupFilesCount} arq.)\` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  data-backup-game-id="\${escapeHtml(game.id)}"
+                  class="w-full inline-flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm shadow-red-950/40 transition cursor-pointer"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" x2="12" y1="3" y2="15" />
+                  </svg>
+                  <span>Fazer Backup do Save</span>
+                </button>
+              </article>
+            \`;
+          })
+          .join('');
+
+        els.gamesGrid.querySelectorAll('[data-backup-game-id]').forEach((btn) => {
+          btn.addEventListener('click', () => openBackupModal(btn.getAttribute('data-backup-game-id')));
+        });
+
+        els.gamesGrid.querySelectorAll('[data-config-folder-id]').forEach((btn) => {
+          btn.addEventListener('click', () => openFolderConfigModal(btn.getAttribute('data-config-folder-id')));
+        });
+      }
+
+      function renderHistory() {
+        if (!state.history.length) {
+          els.historyList.innerHTML = '';
+          els.historyList.appendChild(els.historyEmpty);
+          els.historyEmpty.classList.remove('hidden');
+          return;
+        }
+
+        els.historyEmpty.classList.add('hidden');
+        els.historyList.innerHTML = state.history
+          .slice(0, 60)
+          .map((entry) => {
+            const isDrive = entry.mode === 'drive';
+            return \`
+              <div class="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-zinc-100">\${escapeHtml(entry.gameName)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold \${
+                      isDrive
+                        ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/30'
+                        : 'bg-red-500/10 text-red-300 border border-red-500/25'
+                    }">\${isDrive ? 'Google Drive' : 'Modo Local'}</span>
+                  </div>
+                  <p class="font-mono text-[#a1a1aa] truncate">
+                    Pasta: \${escapeHtml(entry.folderName)}\${entry.folderId ? \` (\${escapeHtml(entry.folderId)})\` : ''}
+                  </p>
+                  <p class="font-mono text-[11px] text-zinc-500 truncate">
+                    Arquivos: \${escapeHtml((entry.files || []).join(', '))}
+                  </p>
+                </div>
+                <span class="text-[11px] text-[#a1a1aa] shrink-0">\${escapeHtml(formatDisplayDate(entry.date))}</span>
+              </div>
+            \`;
+          })
+          .join('');
+      }
+
+      function openBackupModal(gameId) {
+        const game = state.games.find((g) => g.id === gameId);
+        if (!game) return;
+
+        stagedFiles = [];
+        els.saveFilesInput.value = '';
+        els.saveFolderInput.value = '';
+        els.backupTargetGameId.value = game.id;
+        els.backupModalGameName.textContent = game.name;
+        els.backupModalFolderInfo.textContent = \`Pasta: \${game.folderName}\`;
+        els.backupModalCategory.textContent = game.category;
+        els.backupModalSpecs.textContent = game.specs || '-';
+        els.backupModalTargetDisplay.textContent = game.folderId
+          ? \`\${game.folderName} [ID: \${game.folderId}]\`
+          : \`\${game.folderName} (modo local ou criação automática ao conectar Drive)\`;
+        els.backupModalStatus.classList.add('hidden');
+        els.btnConfirmUploadLabel.textContent = googleAccessToken
+          ? 'Enviar para o Google Drive'
+          : 'Salvar Backup Local';
+
+        updateStagedFilesPreview();
+        els.backupModal.classList.remove('hidden');
+        els.backupModal.classList.add('flex');
+      }
+
+      function closeBackupModal() {
+        els.backupModal.classList.add('hidden');
+        els.backupModal.classList.remove('flex');
+        stagedFiles = [];
+      }
+
+      function updateStagedFilesPreview() {
+        els.selectedFilesCount.textContent = \`\${stagedFiles.length} \${stagedFiles.length === 1 ? 'arquivo' : 'arquivos'}\`;
+        if (!stagedFiles.length) {
+          els.selectedFilesPreview.textContent = 'Nenhum arquivo selecionado ainda.';
+          return;
+        }
+        els.selectedFilesPreview.innerHTML = stagedFiles
+          .map((f) => {
+            const rel = f.webkitRelativePath || f.name;
+            const kb = Math.max(1, Math.round(f.size / 1024));
+            return \`<div class="truncate py-0.5 text-zinc-200">\${escapeHtml(rel)} <span class="text-zinc-500">(\${kb} KB)</span></div>\`;
+          })
+          .join('');
+      }
+
+      function showBackupModalStatus(msg, ok) {
+        els.backupModalStatus.textContent = msg;
+        els.backupModalStatus.className = ok
+          ? 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-emerald-950/70 text-emerald-300 border border-emerald-500/30'
+          : 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-red-950/70 text-red-300 border border-red-500/30';
+      }
+
+      function triggerDownloadFile(file, downloadName) {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = downloadName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      async function handleExecuteBackup() {
+        const gameId = els.backupTargetGameId.value;
+        const game = state.games.find((g) => g.id === gameId);
+        if (!game) return;
+
+        if (!stagedFiles.length) {
+          showBackupModalStatus('Selecione pelo menos um arquivo ou pasta de save primeiro.', false);
+          return;
+        }
+
+        const useTimestamp = els.chkTimestampName.checked;
+        const prefix = useTimestamp ? \`\${formatTimestampPrefix()}_\` : '';
+        const finalNames = stagedFiles.map((f) => \`\${prefix}\${f.name}\`);
+        const nowIso = new Date().toISOString();
+
+        if (googleAccessToken) {
+          try {
+            els.btnConfirmUploadBackup.disabled = true;
+            els.btnConfirmUploadLabel.textContent = 'Enviando...';
+
+            let targetFolderId = game.folderId;
+            if (!targetFolderId) {
+              if (!state.rootFolderId) {
+                const root = await createDriveFolderApi('R-Hub Saves', '');
+                state.rootFolderId = root.id;
+                els.rootFolderInput.value = root.id;
+              }
+              const created = await createDriveFolderApi(game.folderName, state.rootFolderId);
+              targetFolderId = created.id;
+              game.folderId = created.id;
+            }
+
+            for (let i = 0; i < stagedFiles.length; i++) {
+              await uploadFileToDriveApi(stagedFiles[i], finalNames[i], targetFolderId);
+            }
+
+            game.lastBackupAt = nowIso;
+            game.lastBackupFilesCount = stagedFiles.length;
+            state.history.unshift({
+              id: \`hist-\${Date.now()}\`,
+              gameId: game.id,
+              gameName: game.name,
+              folderName: game.folderName,
+              folderId: targetFolderId,
+              files: finalNames,
+              mode: 'drive',
+              date: nowIso
+            });
+
+            saveState();
+            renderGames();
+            renderHistory();
+            showBackupModalStatus(\`Enviado \${stagedFiles.length} arquivo(s) para "\${game.folderName}" no Google Drive!\`, true);
+            showToast(\`Backup de "\${game.name}" enviado ao Drive!\`);
+          } catch (err) {
+            showBackupModalStatus('Falha no upload ao Google Drive: ' + err.message, false);
+          } finally {
+            els.btnConfirmUploadBackup.disabled = false;
+            els.btnConfirmUploadLabel.textContent = 'Enviar para o Google Drive';
+          }
+          return;
+        }
+
+        // Modo local: baixa cópia datada (se marcado) e registra no histórico
+        if (els.chkDownloadLocalCopy.checked) {
+          for (let i = 0; i < stagedFiles.length; i++) {
+            triggerDownloadFile(stagedFiles[i], finalNames[i]);
+          }
+        }
+
+        game.lastBackupAt = nowIso;
+        game.lastBackupFilesCount = stagedFiles.length;
+        state.history.unshift({
+          id: \`hist-\${Date.now()}\`,
+          gameId: game.id,
+          gameName: game.name,
+          folderName: game.folderName,
+          folderId: game.folderId || '',
+          files: finalNames,
+          mode: 'local',
+          date: nowIso
+        });
+
+        saveState();
+        renderGames();
+        renderHistory();
+        showBackupModalStatus(
+          \`Backup local registrado para "\${game.folderName}" (\${stagedFiles.length} arquivo(s)).\`,
+          true
+        );
+        showToast(\`Backup local concluído para "\${game.name}"!\`);
+      }
+
+      function openFolderConfigModal(gameId) {
+        const game = state.games.find((g) => g.id === gameId);
+        if (!game) return;
+
+        els.folderConfigGameId.value = game.id;
+        els.folderConfigGameTitle.textContent = game.name;
+        els.folderNameInput.value = game.folderName || \`Saves - \${game.name}\`;
+        els.folderIdOrUrlInput.value = game.folderId || '';
+
+        if (game.folderId) {
+          els.driveFolderExternalLink.href = \`https://drive.google.com/drive/folders/\${encodeURIComponent(game.folderId)}\`;
+          els.driveFolderExternalLink.classList.remove('hidden');
+        } else {
+          els.driveFolderExternalLink.classList.add('hidden');
+        }
+
+        els.folderConfigModal.classList.remove('hidden');
+        els.folderConfigModal.classList.add('flex');
+      }
+
+      function closeFolderConfigModal() {
+        els.folderConfigModal.classList.add('hidden');
+        els.folderConfigModal.classList.remove('flex');
+      }
+
+      async function createFoldersForGames(targetGames) {
+        if (!googleAccessToken) {
+          showToast('Conecte sua conta do Google Drive primeiro.', true);
+          return;
+        }
+
+        if (!state.rootFolderId) {
+          const root = await createDriveFolderApi('R-Hub Saves', '');
+          state.rootFolderId = root.id;
+          els.rootFolderInput.value = root.id;
+        }
+
+        let createdCount = 0;
+        for (const game of targetGames) {
+          const desiredName = (game.folderName || \`Saves - \${game.name}\`).trim();
+          const folder = await createDriveFolderApi(desiredName, state.rootFolderId);
+          game.folderName = desiredName;
+          game.folderId = folder.id;
+          createdCount++;
+        }
+        saveState();
+        renderGames();
+        showToast(\`\${createdCount} pasta(s) criada(s) dentro de "R-Hub Saves"!\`);
+      }
+
+      function exportJsonConfig() {
+        const payload = {
+          app: 'R-Hub Backup de Saves (Google Drive)',
+          exportedAt: new Date().toISOString(),
+          clientId: state.clientId,
+          rootFolderId: state.rootFolderId,
+          timestampName: state.timestampName,
+          games: state.games,
+          history: state.history
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'r-hub-saves-config.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Configuração salva em r-hub-saves-config.json!');
+      }
+
+      function importJsonConfig(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(String(e.target?.result || '{}'));
+            if (!Array.isArray(parsed.games)) {
+              showToast('Arquivo JSON inválido.', true);
+              return;
+            }
+            state.clientId = parsed.clientId ?? state.clientId;
+            state.rootFolderId = parsed.rootFolderId ?? state.rootFolderId;
+            state.timestampName = parsed.timestampName !== undefined ? Boolean(parsed.timestampName) : state.timestampName;
+            state.games = parsed.games;
+            state.history = Array.isArray(parsed.history) ? parsed.history : state.history;
+
+            els.clientIdInput.value = state.clientId;
+            els.rootFolderInput.value = state.rootFolderId;
+            els.chkTimestampName.checked = state.timestampName;
+
+            saveState();
+            renderTabs();
+            renderGames();
+            renderHistory();
+            showToast('Configuração de pastas e histórico importada!');
+          } catch (_) {
+            showToast('Erro ao ler o arquivo JSON.', true);
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function bindEvents() {
+        els.btnSaveDriveSettings.addEventListener('click', () => {
+          state.clientId = els.clientIdInput.value.trim();
+          state.rootFolderId = extractDriveFolderId(els.rootFolderInput.value);
+          state.timestampName = els.chkTimestampName.checked;
+          els.rootFolderInput.value = state.rootFolderId;
+          saveState();
+          showToast('Configurações salvas!');
+        });
+
+        els.chkTimestampName.addEventListener('change', () => {
+          state.timestampName = els.chkTimestampName.checked;
+          saveState();
+        });
+
+        els.btnConnectDrive.addEventListener('click', connectGoogleDrive);
+        els.btnDisconnectDrive.addEventListener('click', disconnectGoogleDrive);
+
+        els.btnCreateAllFolders.addEventListener('click', () => {
+          openConfirm(
+            'Criar pastas no Google Drive',
+            \`Deseja criar a pasta raiz "R-Hub Saves" e as \${state.games.length} subpastas individuais no Google Drive?\`,
+            async () => {
+              try {
+                await createFoldersForGames(state.games);
+              } catch (err) {
+                showToast('Erro ao criar pastas: ' + err.message, true);
+              }
+            }
+          );
+        });
+
+        els.gameSearchInput.addEventListener('input', () => {
+          searchTerm = els.gameSearchInput.value;
+          renderGames();
+        });
+
+        els.btnResetFilters.addEventListener('click', () => {
+          searchTerm = '';
+          els.gameSearchInput.value = '';
+          renderGames();
+        });
+
+        els.saveFilesInput.addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length) {
+            stagedFiles = files;
+            updateStagedFilesPreview();
+          }
+        });
+
+        els.saveFolderInput.addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length) {
+            stagedFiles = files;
+            updateStagedFilesPreview();
+          }
+        });
+
+        els.btnConfirmUploadBackup.addEventListener('click', handleExecuteBackup);
+        els.btnCloseBackupModal.addEventListener('click', closeBackupModal);
+        els.btnCancelBackupModal.addEventListener('click', closeBackupModal);
+        els.backupModal.addEventListener('click', (e) => {
+          if (e.target === els.backupModal) closeBackupModal();
+        });
+
+        els.btnAutoCreateSingleFolder.addEventListener('click', async () => {
+          const gameId = els.folderConfigGameId.value;
+          const game = state.games.find((g) => g.id === gameId);
+          if (!game) return;
+          game.folderName = els.folderNameInput.value.trim() || \`Saves - \${game.name}\`;
+          try {
+            await createFoldersForGames([game]);
+            els.folderIdOrUrlInput.value = game.folderId;
+            els.driveFolderExternalLink.href = \`https://drive.google.com/drive/folders/\${encodeURIComponent(game.folderId)}\`;
+            els.driveFolderExternalLink.classList.remove('hidden');
+          } catch (err) {
+            showToast('Erro ao criar pasta: ' + err.message, true);
+          }
+        });
+
+        els.folderConfigForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const gameId = els.folderConfigGameId.value;
+          const game = state.games.find((g) => g.id === gameId);
+          if (!game) return;
+          game.folderName = els.folderNameInput.value.trim() || \`Saves - \${game.name}\`;
+          game.folderId = extractDriveFolderId(els.folderIdOrUrlInput.value);
+          saveState();
+          renderGames();
+          closeFolderConfigModal();
+          showToast(\`Pasta vinculada para "\${game.name}"!\`);
+        });
+
+        els.btnCloseFolderModal.addEventListener('click', closeFolderConfigModal);
+        els.btnCancelFolderModal.addEventListener('click', closeFolderConfigModal);
+        els.folderConfigModal.addEventListener('click', (e) => {
+          if (e.target === els.folderConfigModal) closeFolderConfigModal();
+        });
+
+        document.getElementById('btnOpenAddGameModal').addEventListener('click', () => {
+          els.newGameTitle.value = '';
+          els.newGameCategory.value = activeCategory !== 'Todos' ? activeCategory : 'Principais';
+          els.newGameSpecs.value = '';
+          els.newGameFolderId.value = '';
+          els.addGameModal.classList.remove('hidden');
+          els.addGameModal.classList.add('flex');
+        });
+
+        els.addGameForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = els.newGameTitle.value.trim();
+          if (!name) return;
+          const category = els.newGameCategory.value;
+          const specs = els.newGameSpecs.value.trim() || 'Preset personalizado';
+          const folderId = extractDriveFolderId(els.newGameFolderId.value);
+
+          state.games.push({
+            id: \`game-\${Date.now()}-\${Math.random().toString(36).slice(2, 6)}\`,
+            name,
+            category,
+            specs,
+            folderName: \`Saves - \${name}\`,
+            folderId,
+            lastBackupAt: null,
+            lastBackupFilesCount: 0
+          });
+
+          saveState();
+          renderTabs();
+          renderGames();
+          els.addGameModal.classList.add('hidden');
+          els.addGameModal.classList.remove('flex');
+          showToast(\`"\${name}" adicionado!\`);
+        });
+
+        els.btnCloseAddGameModal.addEventListener('click', () => {
+          els.addGameModal.classList.add('hidden');
+          els.addGameModal.classList.remove('flex');
+        });
+        els.btnCancelAddGame.addEventListener('click', () => {
+          els.addGameModal.classList.add('hidden');
+          els.addGameModal.classList.remove('flex');
+        });
+
+        els.btnOpenGuideModal.addEventListener('click', () => {
+          els.guideModal.classList.remove('hidden');
+          els.guideModal.classList.add('flex');
+        });
+        const closeGuide = () => {
+          els.guideModal.classList.add('hidden');
+          els.guideModal.classList.remove('flex');
+        };
+        els.btnCloseGuideModal.addEventListener('click', closeGuide);
+        els.btnOkGuideModal.addEventListener('click', closeGuide);
+
+        els.btnClearHistory.addEventListener('click', () => {
+          if (!state.history.length) return;
+          openConfirm('Limpar histórico', 'Deseja apagar todos os registros do histórico de backups?', () => {
+            state.history = [];
+            saveState();
+            renderHistory();
+            renderGames();
+            showToast('Histórico limpo.');
+          });
+        });
+
+        document.getElementById('btnExportConfig').addEventListener('click', exportJsonConfig);
+        document.getElementById('btnImportConfig').addEventListener('click', () => {
+          els.importJsonFileInput.value = '';
+          els.importJsonFileInput.click();
+        });
+        els.importJsonFileInput.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) importJsonConfig(f);
+        });
+
+        els.btnConfirmDialogCancel.addEventListener('click', closeConfirm);
+        els.btnConfirmDialogOk.addEventListener('click', async () => {
+          const fn = confirmCallback;
+          closeConfirm();
+          if (typeof fn === 'function') await fn();
+        });
+      }
+
+      loadState();
+      els.clientIdInput.value = state.clientId;
+      els.rootFolderInput.value = state.rootFolderId;
+      els.chkTimestampName.checked = state.timestampName;
+      updateDriveConnectionUI();
+      checkCurrentOriginHealth();
+      renderTabs();
+      renderGames();
+      renderHistory();
+      bindEvents();
+    })();
+  <\/script>
+</body>
+</html>`;
+
+      // =========================================================================
+      // PROGRAMA INTEGRADO 2: GERADOR & FORMATADOR DE LISTAS DE VEÍCULOS
+      // =========================================================================
+      const VEHICLE_FORMATTER_HTML = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador & Formatador de Listas de Veículos</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    textarea::-webkit-scrollbar, pre::-webkit-scrollbar { width: 7px; height: 7px; }
+    textarea::-webkit-scrollbar-thumb, pre::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+    textarea::-webkit-scrollbar-thumb:hover, pre::-webkit-scrollbar-thumb:hover { background: #ef4444; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-[#f4f4f5] antialiased selection:bg-red-500/30 selection:text-red-200">
+  <header class="bg-[#111114]/95 backdrop-blur-md border-b border-[#24242c] sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" x2="21" y1="6" y2="6" />
+            <line x1="8" x2="21" y1="12" y2="12" />
+            <line x1="8" x2="21" y1="18" y2="18" />
+            <line x1="3" x2="3.01" y1="6" y2="6" />
+            <line x1="3" x2="3.01" y1="12" y2="12" />
+            <line x1="3" x2="3.01" y1="18" y2="18" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-[#f4f4f5] tracking-tight">Gerador & Formatador de Listas de Veículos</h1>
+          <p class="text-xs sm:text-sm text-[#a1a1aa]">Extraia números, remova duplicados, ordene, preencha zeros e baixe em .TXT.</p>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-2 text-xs font-medium text-zinc-200 bg-[#16161b] border border-[#24242c] px-3 py-1.5 rounded-full self-start sm:self-auto">
+        <span class="w-2 h-2 rounded-full bg-red-500"></span>
+        Auto-save ativo
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-[#16161b] rounded-2xl border border-[#24242c] p-4">
+        <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Extraídos</p>
+        <p id="statExtracted" class="mt-1.5 text-2xl font-bold text-[#f4f4f5]">0</p>
+        <p class="text-xs text-zinc-500 mt-0.5">Números encontrados</p>
+      </div>
+      <div class="bg-[#16161b] rounded-2xl border border-[#24242c] p-4">
+        <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Final</p>
+        <p id="statFinal" class="mt-1.5 text-2xl font-bold text-red-500">0</p>
+        <p class="text-xs text-zinc-500 mt-0.5">Itens na lista</p>
+      </div>
+      <div class="bg-[#16161b] rounded-2xl border border-[#24242c] p-4">
+        <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Duplicados</p>
+        <p id="statDuplicates" class="mt-1.5 text-2xl font-bold text-[#f4f4f5]">0</p>
+        <p id="statDuplicatesSub" class="text-xs text-zinc-500 mt-0.5">Removidos</p>
+      </div>
+      <div class="bg-[#16161b] rounded-2xl border border-[#24242c] p-4">
+        <p class="text-xs font-medium text-[#a1a1aa] uppercase tracking-wider">Zeros à Esquerda</p>
+        <p id="statDigits" class="mt-1.5 text-2xl font-bold text-zinc-200">Sem zeros</p>
+        <p class="text-xs text-zinc-500 mt-0.5">Formatação</p>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-5 bg-[#16161b] rounded-2xl border border-[#24242c] p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-[#f4f4f5]">1. Cole os números ou texto</h2>
+            <p class="text-xs text-[#a1a1aa]">Extração automática de todos os códigos numéricos.</p>
+          </div>
+          <button type="button" id="btnClear" class="inline-flex items-center gap-1.5 text-xs font-medium text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 px-3 py-2 rounded-xl transition cursor-pointer">
+            Limpar
+          </button>
+        </div>
+
+        <textarea
+          id="rawInput"
+          rows="9"
+          placeholder="Ex: Carro 104, 208; 104&#10;Veículo #045 / 312&#10;208   510, 1020"
+          class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 focus:ring-4 focus:ring-red-500/15 p-3.5 text-sm font-mono text-zinc-100 placeholder:text-zinc-600 outline-none transition resize-y"
+        ></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-example="mixed" class="example-btn text-xs font-medium bg-[#111114] hover:bg-zinc-800 border border-[#24242c] hover:border-red-500/40 text-zinc-200 px-3 py-2 rounded-xl transition cursor-pointer">
+            Exemplo bagunçado
+          </button>
+          <button type="button" data-example="zeros" class="example-btn text-xs font-medium bg-[#111114] hover:bg-zinc-800 border border-[#24242c] hover:border-red-500/40 text-zinc-200 px-3 py-2 rounded-xl transition cursor-pointer">
+            Com zeros (007, 042)
+          </button>
+        </div>
+      </section>
+
+      <div class="lg:col-span-7 space-y-6">
+        <section class="bg-[#16161b] rounded-2xl border border-[#24242c] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-[#f4f4f5]">2. Regras de formatação</h2>
+            <button type="button" id="btnResetDefaults" class="text-xs font-medium text-[#a1a1aa] hover:text-red-400 transition cursor-pointer">
+              Restaurar padrão
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="duplicateMode" class="block text-xs font-semibold text-zinc-300 mb-1.5">Duplicados</label>
+              <select id="duplicateMode" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3 py-2.5 text-sm text-zinc-100 outline-none">
+                <option value="remove">Remover duplicados</option>
+                <option value="keep">Manter duplicados</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="sortMode" class="block text-xs font-semibold text-zinc-300 mb-1.5">Ordenação</label>
+              <select id="sortMode" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3 py-2.5 text-sm text-zinc-100 outline-none">
+                <option value="asc">Crescente (1, 2, 10...)</option>
+                <option value="desc">Decrescente (10, 2, 1...)</option>
+                <option value="input">Ordem original</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="separatorMode" class="block text-xs font-semibold text-zinc-300 mb-1.5">Layout / Agrupamento</label>
+              <select id="separatorMode" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3 py-2.5 text-sm text-zinc-100 outline-none">
+                <option value="newline">1 coluna (quebra de linha)</option>
+                <option value="columns">2 colunas alinhadas</option>
+                <option value="blocks">Blocos de 5 itens</option>
+                <option value="comma">Vírgula (, )</option>
+                <option value="semicolon">Ponto e vírgula (; )</option>
+                <option value="dash">Traço ( - )</option>
+                <option value="space">Espaço ( )</option>
+                <option value="custom">Customizado...</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="minDigitsMode" class="block text-xs font-semibold text-zinc-300 mb-1.5">Zeros à esquerda</label>
+              <select id="minDigitsMode" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3 py-2.5 text-sm text-zinc-100 outline-none">
+                <option value="strip">Remover zeros (007 → 7)</option>
+                <option value="preserve">Manter original</option>
+                <option value="2">2 dígitos (7 → 07)</option>
+                <option value="3">3 dígitos (7 → 007)</option>
+                <option value="4">4 dígitos (7 → 0007)</option>
+                <option value="5">5 dígitos (7 → 00007)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="customSeparatorWrapper" class="hidden">
+            <label for="customSeparatorInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Separador customizado</label>
+            <input type="text" id="customSeparatorInput" placeholder="Ex:  |  ou  / " class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3 py-2 text-sm text-zinc-100 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="prefixInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Prefixo (opcional)</label>
+              <input type="text" id="prefixInput" placeholder="Ex: Carro " class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3 py-2 text-sm text-zinc-100 outline-none" />
+            </div>
+            <div>
+              <label for="suffixInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Sufixo (opcional)</label>
+              <input type="text" id="suffixInput" placeholder="Ex:  - OK" class="w-full rounded-xl border border-[#24242c] bg-[#09090b] focus:border-red-500 px-3 py-2 text-sm text-zinc-100 outline-none" />
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-[#16161b] rounded-2xl border border-[#24242c] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-base font-semibold text-[#f4f4f5]">3. Resultado formatado</h2>
+              <span id="liveCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">0 itens</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnDownloadTxt" class="inline-flex items-center gap-1.5 bg-[#111114] hover:bg-zinc-800 text-zinc-100 border border-[#24242c] hover:border-red-500/40 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+                <span>Baixar .TXT</span>
+              </button>
+              <button type="button" id="btnCopy" class="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md shadow-red-950/40 transition cursor-pointer">
+                <span id="copyBtnText">Copiar lista</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="statusBanner" class="hidden rounded-xl px-3.5 py-2 text-xs font-medium"></div>
+
+          <pre id="outputBox" class="w-full min-h-[190px] max-h-[380px] overflow-auto rounded-xl border border-[#24242c] bg-[#09090b] text-zinc-100 p-4 text-sm font-mono whitespace-pre-wrap break-words leading-relaxed"></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'r_hub_v2_vehicle_formatter';
+      const DEFAULTS = {
+        rawInput: '',
+        duplicateMode: 'remove',
+        sortMode: 'asc',
+        separatorMode: 'newline',
+        customSeparator: ' | ',
+        minDigitsMode: 'strip',
+        prefix: '',
+        suffix: ''
+      };
+
+      const els = {
+        rawInput: document.getElementById('rawInput'),
+        duplicateMode: document.getElementById('duplicateMode'),
+        sortMode: document.getElementById('sortMode'),
+        separatorMode: document.getElementById('separatorMode'),
+        customSeparatorWrapper: document.getElementById('customSeparatorWrapper'),
+        customSeparatorInput: document.getElementById('customSeparatorInput'),
+        minDigitsMode: document.getElementById('minDigitsMode'),
+        prefixInput: document.getElementById('prefixInput'),
+        suffixInput: document.getElementById('suffixInput'),
+        outputBox: document.getElementById('outputBox'),
+        liveCountBadge: document.getElementById('liveCountBadge'),
+        btnCopy: document.getElementById('btnCopy'),
+        btnDownloadTxt: document.getElementById('btnDownloadTxt'),
+        copyBtnText: document.getElementById('copyBtnText'),
+        btnClear: document.getElementById('btnClear'),
+        btnResetDefaults: document.getElementById('btnResetDefaults'),
+        statusBanner: document.getElementById('statusBanner'),
+        statExtracted: document.getElementById('statExtracted'),
+        statFinal: document.getElementById('statFinal'),
+        statDuplicates: document.getElementById('statDuplicates'),
+        statDuplicatesSub: document.getElementById('statDuplicatesSub'),
+        statDigits: document.getElementById('statDigits')
+      };
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? { ...DEFAULTS, ...JSON.parse(saved) } : { ...DEFAULTS };
+        } catch (e) {
+          return { ...DEFAULTS };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            rawInput: els.rawInput.value,
+            duplicateMode: els.duplicateMode.value,
+            sortMode: els.sortMode.value,
+            separatorMode: els.separatorMode.value,
+            customSeparator: els.customSeparatorInput.value,
+            minDigitsMode: els.minDigitsMode.value,
+            prefix: els.prefixInput.value,
+            suffix: els.suffixInput.value
+          }));
+        } catch (e) {}
+      }
+
+      function applyState(s) {
+        els.rawInput.value = s.rawInput;
+        els.duplicateMode.value = s.duplicateMode;
+        els.sortMode.value = s.sortMode;
+        els.separatorMode.value = s.separatorMode;
+        els.customSeparatorInput.value = s.customSeparator;
+        els.minDigitsMode.value = s.minDigitsMode;
+        els.prefixInput.value = s.prefix;
+        els.suffixInput.value = s.suffix;
+        els.customSeparatorWrapper.classList.toggle('hidden', s.separatorMode !== 'custom');
+      }
+
+      function showBanner(msg, ok) {
+        els.statusBanner.textContent = msg;
+        els.statusBanner.className = ok
+          ? 'rounded-xl px-3.5 py-2 text-xs font-medium bg-emerald-950/70 text-emerald-300 border border-emerald-500/30'
+          : 'rounded-xl px-3.5 py-2 text-xs font-medium bg-red-950/70 text-red-300 border border-red-500/30';
+      }
+
+      function formatColumns(items) {
+        const half = Math.ceil(items.length / 2);
+        const col1 = items.slice(0, half);
+        const col2 = items.slice(half);
+        const maxLen = Math.max(...col1.map((s) => s.length), 6);
+        const lines = [];
+        for (let i = 0; i < half; i++) {
+          const left = col1[i].padEnd(maxLen + 4, ' ');
+          const right = col2[i] !== undefined ? col2[i] : '';
+          lines.push((left + right).trimEnd());
+        }
+        return lines.join('\\n');
+      }
+
+      function formatBlocks(items, size) {
+        const blocks = [];
+        for (let i = 0; i < items.length; i += size) {
+          blocks.push(items.slice(i, i + size).join(', '));
+        }
+        return blocks.join('\\n\\n');
+      }
+
+      function process() {
+        const text = els.rawInput.value || '';
+        const matches = text.match(/\\d+/g) || [];
+        const minDigitsMode = els.minDigitsMode.value;
+
+        const parsed = matches.map((raw, idx) => {
+          const num = Number(raw);
+          const clean = raw.replace(/^0+/, '') || '0';
+          let display = clean;
+          if (minDigitsMode === 'preserve') {
+            display = raw;
+          } else if (/^\\d+$/.test(minDigitsMode)) {
+            display = clean.padStart(Number(minDigitsMode), '0');
+          }
+          return { value: num, display, idx };
+        });
+
+        let list = parsed.slice();
+        let dupCount = 0;
+
+        if (els.duplicateMode.value === 'remove') {
+          const seen = new Set();
+          list = [];
+          for (const item of parsed) {
+            const key = String(item.value);
+            if (seen.has(key)) {
+              dupCount++;
+            } else {
+              seen.add(key);
+              list.push(item);
+            }
+          }
+          els.statDuplicatesSub.textContent = 'Removidos';
+        } else {
+          const seen = new Set();
+          for (const item of parsed) {
+            const key = String(item.value);
+            if (seen.has(key)) dupCount++;
+            else seen.add(key);
+          }
+          els.statDuplicatesSub.textContent = 'Mantidos';
+        }
+
+        const sortMode = els.sortMode.value;
+        if (sortMode === 'asc') list.sort((a, b) => a.value - b.value || a.idx - b.idx);
+        else if (sortMode === 'desc') list.sort((a, b) => b.value - a.value || a.idx - b.idx);
+
+        const prefix = els.prefixInput.value;
+        const suffix = els.suffixInput.value;
+        const decorated = list.map((it) => prefix + it.display + suffix);
+        const sepMode = els.separatorMode.value;
+
+        els.statExtracted.textContent = String(parsed.length);
+        els.statFinal.textContent = String(list.length);
+        els.statDuplicates.textContent = String(dupCount);
+        els.statDigits.textContent = /^\\d+$/.test(minDigitsMode)
+          ? minDigitsMode + ' dig.'
+          : (minDigitsMode === 'preserve' ? 'Original' : 'Sem zeros');
+        els.liveCountBadge.textContent = decorated.length + (decorated.length === 1 ? ' item' : ' itens');
+
+        if (!decorated.length) {
+          els.outputBox.textContent = 'Nenhum número encontrado.';
+          els.outputBox.classList.add('text-zinc-500');
+        } else {
+          let resultText = '';
+          if (sepMode === 'columns') {
+            resultText = formatColumns(decorated);
+          } else if (sepMode === 'blocks') {
+            resultText = formatBlocks(decorated, 5);
+          } else {
+            const sepMap = {
+              newline: '\\n',
+              comma: ', ',
+              semicolon: '; ',
+              dash: ' - ',
+              space: ' ',
+              custom: els.customSeparatorInput.value
+            };
+            const sep = sepMap[sepMode] ?? '\\n';
+            resultText = decorated.join(sep);
+          }
+          els.outputBox.textContent = resultText;
+          els.outputBox.classList.remove('text-zinc-500');
+        }
+
+        saveState();
+      }
+
+      els.btnCopy.addEventListener('click', () => {
+        const val = els.outputBox.textContent || '';
+        if (Number(els.statFinal.textContent) === 0 || !val.trim()) {
+          showBanner('Nada para copiar ainda.', false);
+          return;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          els.copyBtnText.textContent = 'Copiado!';
+          showBanner('Lista formatada copiada com sucesso!', true);
+          setTimeout(() => { els.copyBtnText.textContent = 'Copiar lista'; }, 1600);
+        } else {
+          showBanner('Selecione o texto e copie manualmente.', false);
+        }
+      });
+
+      els.btnDownloadTxt.addEventListener('click', () => {
+        const val = els.outputBox.textContent || '';
+        if (Number(els.statFinal.textContent) === 0 || !val.trim()) {
+          showBanner('Nada para baixar ainda.', false);
+          return;
+        }
+        const blob = new Blob([val], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'lista-veiculos-r-hub.txt';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showBanner('Arquivo lista-veiculos-r-hub.txt baixado!', true);
+      });
+
+      [els.rawInput, els.duplicateMode, els.sortMode, els.separatorMode, els.customSeparatorInput, els.minDigitsMode, els.prefixInput, els.suffixInput].forEach((el) => {
+        el.addEventListener('input', () => {
+          els.statusBanner.classList.add('hidden');
+          els.customSeparatorWrapper.classList.toggle('hidden', els.separatorMode.value !== 'custom');
+          process();
+        });
+        el.addEventListener('change', () => {
+          els.statusBanner.classList.add('hidden');
+          els.customSeparatorWrapper.classList.toggle('hidden', els.separatorMode.value !== 'custom');
+          process();
+        });
+      });
+
+      els.btnClear.addEventListener('click', () => {
+        els.rawInput.value = '';
+        els.statusBanner.classList.add('hidden');
+        process();
+      });
+
+      els.btnResetDefaults.addEventListener('click', () => {
+        const keepText = els.rawInput.value;
+        applyState({ ...DEFAULTS, rawInput: keepText });
+        process();
+      });
+
+      document.querySelectorAll('.example-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-example');
+          els.rawInput.value = type === 'zeros'
+            ? '007, 0042, 007, 0105, 003, 042'
+            : 'Carro 104, 208; 104\\nVeículo #045 / 312\\n208   510, 1020';
+          process();
+        });
+      });
+
+      applyState(loadState());
+      process();
+    })();
+  <\/script>
+</body>
+</html>`;
+
+      // =========================================================================
+      // PROGRAMAS NATIVOS DO R-HUB (CARREGADOS NO INÍCIO E AO RESTAURAR PADRÃO)
+      // =========================================================================
+      const DEFAULT_PROGRAMS = [
+        {
+          id: 'builtin-backup-saves-drive',
+          name: 'Backup de Saves (Google Drive)',
+          description: 'Pasta individual por jogo para os seus 19 títulos (Principais, Recomp’s, Não instalados e SSD - Reserve), com integração OAuth Google Drive e modo local.',
+          category: 'Games & Saves',
+          icon: 'cloud-save',
+          builtin: true,
+          createdAt: '2026-12-10T09:53:00.000Z',
+          code: BACKUP_SAVES_DRIVE_HTML
+        },
+        {
+          id: 'builtin-vehicle-formatter',
+          name: 'Gerador & Formatador de Listas de Veículos',
+          description: 'Extrai números, remove duplicados, ordena, preenche zeros à esquerda, formata em 1 ou 2 colunas/blocos e baixa em .TXT.',
+          category: 'Utilitários',
+          icon: 'list',
+          builtin: true,
+          createdAt: '2026-12-10T09:53:00.000Z',
+          code: VEHICLE_FORMATTER_HTML
+        }
+      ];
+
+      // 8 ícones exibidos no seletor de anexar programa
+      const PICKER_ICON_KEYS = ['list', 'calculator', 'code', 'gear', 'bolt', 'folder', 'terminal', 'star'];
+
+      let programs = [];
+      let activeProgramId = null;
+      let selectedCategory = 'Todas';
+      let searchQuery = '';
+      let selectedModalIcon = 'list';
+      let pendingConfirmCallback = null;
+
+      const els = {
+        sidebar: document.getElementById('sidebar'),
+        mobileBackdrop: document.getElementById('mobileBackdrop'),
+        btnOpenSidebar: document.getElementById('btnOpenSidebar'),
+        btnCloseSidebar: document.getElementById('btnCloseSidebar'),
+        navDashboard: document.getElementById('navDashboard'),
+        sidebarProgramCount: document.getElementById('sidebarProgramCount'),
+        sidebarProgramsList: document.getElementById('sidebarProgramsList'),
+
+        dashboardView: document.getElementById('dashboardView'),
+        runnerView: document.getElementById('runnerView'),
+        programFrame: document.getElementById('programFrame'),
+        runnerIconSlot: document.getElementById('runnerIconSlot'),
+        runnerTitle: document.getElementById('runnerTitle'),
+        runnerCategory: document.getElementById('runnerCategory'),
+        btnBackToDashboard: document.getElementById('btnBackToDashboard'),
+        btnOpenNewTab: document.getElementById('btnOpenNewTab'),
+        btnDownloadProgramHtml: document.getElementById('btnDownloadProgramHtml'),
+
+        statTotalPrograms: document.getElementById('statTotalPrograms'),
+        statBuiltinPrograms: document.getElementById('statBuiltinPrograms'),
+        statCustomPrograms: document.getElementById('statCustomPrograms'),
+
+        searchInput: document.getElementById('searchInput'),
+        categoryFilterBar: document.getElementById('categoryFilterBar'),
+        programsGrid: document.getElementById('programsGrid'),
+        emptyState: document.getElementById('emptyState'),
+        btnClearFilters: document.getElementById('btnClearFilters'),
+
+        programModal: document.getElementById('programModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        programForm: document.getElementById('programForm'),
+        editingProgramId: document.getElementById('editingProgramId'),
+        tabUploadHtml: document.getElementById('tabUploadHtml'),
+        tabPasteCode: document.getElementById('tabPasteCode'),
+        uploadDropzoneWrapper: document.getElementById('uploadDropzoneWrapper'),
+        htmlDropzone: document.getElementById('htmlDropzone'),
+        htmlFileInput: document.getElementById('htmlFileInput'),
+        uploadedFileName: document.getElementById('uploadedFileName'),
+        progNameInput: document.getElementById('progNameInput'),
+        progCategoryInput: document.getElementById('progCategoryInput'),
+        progDescInput: document.getElementById('progDescInput'),
+        iconPickerGrid: document.getElementById('iconPickerGrid'),
+        progCodeInput: document.getElementById('progCodeInput'),
+        codeCharCount: document.getElementById('codeCharCount'),
+        modalFeedback: document.getElementById('modalFeedback'),
+        btnCloseModal: document.getElementById('btnCloseModal'),
+        btnCancelModal: document.getElementById('btnCancelModal'),
+        btnSaveProgramLabel: document.getElementById('btnSaveProgramLabel'),
+
+        hubBackupFileInput: document.getElementById('hubBackupFileInput'),
+        toastContainer: document.getElementById('toastContainer'),
+
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        btnConfirmCancel: document.getElementById('btnConfirmCancel'),
+        btnConfirmOk: document.getElementById('btnConfirmOk')
+      };
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, isError = false) {
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium shadow-xl border transition ${
+          isError
+            ? 'bg-red-950/95 text-red-200 border-red-500/40'
+            : 'bg-zinc-900/95 text-zinc-100 border-zinc-700'
+        }`;
+        toast.innerHTML = `<span class="w-2 h-2 rounded-full ${isError ? 'bg-red-400' : 'bg-red-500'} shrink-0"></span><span>${escapeHtml(message)}</span>`;
+        els.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function askConfirmation(title, message, onConfirm) {
+        els.confirmModalTitle.textContent = title;
+        els.confirmModalMessage.textContent = message;
+        pendingConfirmCallback = onConfirm;
+        els.confirmModal.classList.remove('hidden');
+        els.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmation() {
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+
+      function loadPrograms() {
+        try {
+          const raw = localStorage.getItem(HUB_STORAGE_KEY);
+          if (!raw) {
+            programs = DEFAULT_PROGRAMS.map((p) => ({ ...p }));
+            savePrograms();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            programs = parsed;
+          } else {
+            programs = DEFAULT_PROGRAMS.map((p) => ({ ...p }));
+            savePrograms();
+          }
+        } catch (err) {
+          programs = DEFAULT_PROGRAMS.map((p) => ({ ...p }));
+        }
+      }
+
+      function savePrograms() {
+        try {
+          localStorage.setItem(HUB_STORAGE_KEY, JSON.stringify(programs));
+        } catch (err) {
+          showToast('Armazenamento cheio! Exporte r-hub-backup.json.', true);
+        }
+      }
+
+      function getIconSvg(iconKey) {
+        return (ICON_LIBRARY[iconKey] || ICON_LIBRARY.list).svg;
+      }
+
+      function openMobileSidebar() {
+        els.sidebar.classList.remove('-translate-x-full');
+        els.mobileBackdrop.classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        els.sidebar.classList.add('-translate-x-full');
+        els.mobileBackdrop.classList.add('hidden');
+      }
+
+      function renderSidebar() {
+        els.sidebarProgramCount.textContent = String(programs.length);
+
+        const isDashboardActive = activeProgramId === null;
+        els.navDashboard.className = isDashboardActive
+          ? 'w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer bg-red-500/15 text-red-400 border border-red-500/30'
+          : 'w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer text-zinc-300 hover:bg-zinc-800/80 border border-transparent';
+
+        els.sidebarProgramsList.innerHTML = programs
+          .map((prog) => {
+            const isActive = activeProgramId === prog.id;
+            return `
+              <button
+                type="button"
+                data-launch-id="${escapeHtml(prog.id)}"
+                class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-medium transition cursor-pointer ${
+                  isActive
+                    ? 'bg-red-500/15 text-red-300 border border-red-500/35'
+                    : 'text-zinc-300 hover:bg-zinc-800/80 hover:text-white border border-transparent'
+                }"
+              >
+                <span class="w-7 h-7 rounded-lg bg-red-500/10 border border-red-500/25 flex items-center justify-center shrink-0">
+                  ${getIconSvg(prog.icon)}
+                </span>
+                <span class="truncate flex-1">${escapeHtml(prog.name)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        els.sidebarProgramsList.querySelectorAll('[data-launch-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openProgram(btn.getAttribute('data-launch-id'));
+            closeMobileSidebar();
+          });
+        });
+      }
+
+      function renderCategories() {
+        const categoriesSet = new Set(['Todas']);
+        programs.forEach((p) => {
+          if (p.category && p.category.trim()) {
+            categoriesSet.add(p.category.trim());
+          }
+        });
+
+        if (!categoriesSet.has(selectedCategory)) {
+          selectedCategory = 'Todas';
+        }
+
+        els.categoryFilterBar.innerHTML = Array.from(categoriesSet)
+          .map((cat) => {
+            const active = selectedCategory === cat;
+            return `
+              <button
+                type="button"
+                data-category="${escapeHtml(cat)}"
+                class="px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                  active
+                    ? 'bg-red-500 text-white shadow-sm shadow-red-950/40'
+                    : 'bg-[#111114] hover:bg-zinc-800 text-zinc-300 border border-[#24242c]'
+                }"
+              >
+                ${escapeHtml(cat)}
+              </button>
+            `;
+          })
+          .join('');
+
+        els.categoryFilterBar.querySelectorAll('[data-category]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedCategory = btn.getAttribute('data-category') || 'Todas';
+            renderCategories();
+            renderGrid();
+          });
+        });
+      }
+
+      function renderGrid() {
+        const builtinCount = programs.filter((p) => p.builtin).length;
+        const customCount = programs.length - builtinCount;
+        els.statTotalPrograms.textContent = String(programs.length);
+        els.statBuiltinPrograms.textContent = String(builtinCount);
+        els.statCustomPrograms.textContent = String(customCount);
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = programs.filter((prog) => {
+          const matchesCat =
+            selectedCategory === 'Todas' || (prog.category || '').trim() === selectedCategory;
+          const matchesSearch =
+            !q ||
+            prog.name.toLowerCase().includes(q) ||
+            (prog.description || '').toLowerCase().includes(q) ||
+            (prog.category || '').toLowerCase().includes(q);
+          return matchesCat && matchesSearch;
+        });
+
+        if (!filtered.length) {
+          els.programsGrid.innerHTML = '';
+          els.emptyState.classList.remove('hidden');
+          return;
+        }
+
+        els.emptyState.classList.add('hidden');
+
+        els.programsGrid.innerHTML = filtered
+          .map((prog) => {
+            const badge = prog.builtin
+              ? '<span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/25">Integrado</span>'
+              : '<span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">Anexado</span>';
+
+            const deleteBtnHtml = prog.builtin
+              ? ''
+              : `<button
+                  type="button"
+                  data-delete-id="${escapeHtml(prog.id)}"
+                  title="Excluir programa"
+                  class="p-2 rounded-xl text-[#a1a1aa] hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                </button>`;
+
+            return `
+              <article class="group bg-[#16161b] hover:bg-[#1a1a20] border border-[#24242c] hover:border-red-500/45 rounded-2xl p-5 flex flex-col justify-between gap-5 transition shadow-sm">
+                <div class="space-y-3.5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                      ${getIconSvg(prog.icon)}
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                      ${badge}
+                      <button
+                        type="button"
+                        data-edit-id="${escapeHtml(prog.id)}"
+                        title="Editar programa"
+                        class="p-2 rounded-xl text-[#a1a1aa] hover:text-zinc-100 hover:bg-zinc-800 transition cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                          <path d="m15 5 4 4"/>
+                        </svg>
+                      </button>
+                      ${deleteBtnHtml}
+                    </div>
+                  </div>
+
+                  <div class="space-y-1">
+                    <p class="text-[11px] font-medium text-red-400">${escapeHtml(prog.category || 'Utilitários')}</p>
+                    <h3 class="text-base font-bold text-[#f4f4f5] leading-snug">${escapeHtml(prog.name)}</h3>
+                    <p class="text-xs sm:text-sm text-[#a1a1aa] line-clamp-3 leading-relaxed">
+                      ${escapeHtml(prog.description || 'Programa HTML pronto para execução em 1 clique.')}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="pt-1 flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-open-id="${escapeHtml(prog.id)}"
+                    class="flex-1 inline-flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm shadow-red-950/40 transition cursor-pointer"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="6 3 20 12 6 21 6 3"/>
+                    </svg>
+                    <span>Abrir Programa</span>
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        els.programsGrid.querySelectorAll('[data-open-id]').forEach((btn) => {
+          btn.addEventListener('click', () => openProgram(btn.getAttribute('data-open-id')));
+        });
+
+        els.programsGrid.querySelectorAll('[data-edit-id]').forEach((btn) => {
+          btn.addEventListener('click', () => openEditModal(btn.getAttribute('data-edit-id')));
+        });
+
+        els.programsGrid.querySelectorAll('[data-delete-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-id');
+            const target = programs.find((p) => p.id === id);
+            if (!target) return;
+
+            askConfirmation(
+              'Excluir programa',
+              `Deseja remover "${target.name}" do R-Hub?`,
+              () => {
+                programs = programs.filter((p) => p.id !== id);
+                savePrograms();
+                if (activeProgramId === id) {
+                  backToDashboard();
+                }
+                refreshAllUI();
+                showToast('Programa removido.');
+              }
+            );
+          });
+        });
+      }
+
+      function openProgram(id) {
+        const prog = programs.find((p) => p.id === id);
+        if (!prog) return;
+
+        activeProgramId = prog.id;
+        els.runnerIconSlot.innerHTML = getIconSvg(prog.icon);
+        els.runnerTitle.textContent = prog.name;
+        els.runnerCategory.textContent = prog.category || 'Utilitários';
+        els.programFrame.srcdoc = prog.code;
+
+        els.dashboardView.classList.add('hidden');
+        els.runnerView.classList.remove('hidden');
+        renderSidebar();
+      }
+
+      function backToDashboard() {
+        activeProgramId = null;
+        els.programFrame.srcdoc = '';
+        els.runnerView.classList.add('hidden');
+        els.dashboardView.classList.remove('hidden');
+        renderSidebar();
+      }
+
+      function openActiveProgramInNewTab() {
+        const prog = programs.find((p) => p.id === activeProgramId);
+        if (!prog) return;
+        try {
+          const blob = new Blob([prog.code], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } catch (err) {
+          showToast('Não foi possível abrir em nova aba.', true);
+        }
+      }
+
+      function downloadActiveProgramHtml() {
+        const prog = programs.find((p) => p.id === activeProgramId);
+        if (!prog) return;
+        const slug =
+          prog.name
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || 'programa';
+
+        const blob = new Blob([prog.code], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${slug}.html`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(`Arquivo "${slug}.html" baixado!`);
+      }
+
+      function renderIconPicker() {
+        els.iconPickerGrid.innerHTML = PICKER_ICON_KEYS.map((key) => {
+          const item = ICON_LIBRARY[key];
+          const isSelected = selectedModalIcon === key;
+          return `
+            <button
+              type="button"
+              data-icon-key="${key}"
+              title="${escapeHtml(item.label)}"
+              class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border transition cursor-pointer ${
+                isSelected
+                  ? 'bg-red-500/15 border-red-500 text-red-400'
+                  : 'bg-[#09090b] border-[#24242c] hover:border-zinc-700 text-[#a1a1aa]'
+              }"
+            >
+              ${item.svg}
+              <span class="text-[10px] truncate max-w-full">${escapeHtml(item.label)}</span>
+            </button>
+          `;
+        }).join('');
+
+        els.iconPickerGrid.querySelectorAll('[data-icon-key]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedModalIcon = btn.getAttribute('data-icon-key') || 'list';
+            renderIconPicker();
+          });
+        });
+      }
+
+      function setModalInputTab(mode) {
+        const isUpload = mode === 'upload';
+        els.tabUploadHtml.className = isUpload
+          ? 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition cursor-pointer bg-red-500 text-white'
+          : 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition cursor-pointer text-[#a1a1aa] hover:text-zinc-200';
+
+        els.tabPasteCode.className = !isUpload
+          ? 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition cursor-pointer bg-red-500 text-white'
+          : 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition cursor-pointer text-[#a1a1aa] hover:text-zinc-200';
+
+        els.uploadDropzoneWrapper.classList.toggle('hidden', !isUpload);
+      }
+
+      function updateCodeCharCount() {
+        const len = (els.progCodeInput.value || '').length;
+        els.codeCharCount.textContent = `${len.toLocaleString('pt-BR')} caracteres`;
+      }
+
+      function openAttachModal(defaultTab = 'upload') {
+        els.modalTitle.textContent = 'Anexar Programa';
+        els.btnSaveProgramLabel.textContent = 'Salvar no R-Hub';
+        els.editingProgramId.value = '';
+        els.progNameInput.value = '';
+        els.progCategoryInput.value = 'Utilitários';
+        els.progDescInput.value = '';
+        els.progCodeInput.value = '';
+        els.uploadedFileName.textContent = 'Nenhum arquivo selecionado ainda';
+        els.htmlFileInput.value = '';
+        els.modalFeedback.classList.add('hidden');
+        selectedModalIcon = 'list';
+        renderIconPicker();
+        setModalInputTab(defaultTab);
+        updateCodeCharCount();
+
+        els.programModal.classList.remove('hidden');
+        els.programModal.classList.add('flex');
+      }
+
+      function openEditModal(id) {
+        const prog = programs.find((p) => p.id === id);
+        if (!prog) return;
+
+        els.modalTitle.textContent = 'Editar Programa';
+        els.btnSaveProgramLabel.textContent = 'Salvar Alterações';
+        els.editingProgramId.value = prog.id;
+        els.progNameInput.value = prog.name;
+        els.progCategoryInput.value = prog.category || 'Utilitários';
+        els.progDescInput.value = prog.description || '';
+        els.progCodeInput.value = prog.code || '';
+        els.uploadedFileName.textContent = 'Substitua o arquivo ou edite o código abaixo';
+        els.modalFeedback.classList.add('hidden');
+        selectedModalIcon = PICKER_ICON_KEYS.includes(prog.icon) ? prog.icon : 'list';
+        renderIconPicker();
+        setModalInputTab('paste');
+        updateCodeCharCount();
+
+        els.programModal.classList.remove('hidden');
+        els.programModal.classList.add('flex');
+      }
+
+      function closeProgramModal() {
+        els.programModal.classList.add('hidden');
+        els.programModal.classList.remove('flex');
+      }
+
+      function handleHtmlFileUpload(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const content = String(e.target?.result || '');
+          els.progCodeInput.value = content;
+          els.uploadedFileName.textContent = `Arquivo carregado: ${file.name}`;
+          updateCodeCharCount();
+
+          if (!els.progNameInput.value.trim()) {
+            const titleMatch = content.match(/<title[^>]*>([^<]+)<\/title>/i);
+            if (titleMatch && titleMatch[1].trim()) {
+              els.progNameInput.value = titleMatch[1].trim();
+            } else {
+              els.progNameInput.value = file.name.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ');
+            }
+          }
+          showToast('Arquivo HTML carregado!');
+        };
+        reader.onerror = function () {
+          showToast('Erro ao ler o arquivo HTML.', true);
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function exportHubBackupJson() {
+        try {
+          const payload = {
+            app: 'R-Hub',
+            namespace: HUB_STORAGE_KEY,
+            exportedAt: new Date().toISOString(),
+            programs
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'r-hub-backup.json';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('Backup (r-hub-backup.json) exportado!');
+        } catch (err) {
+          showToast('Falha ao exportar backup.', true);
+        }
+      }
+
+      function importHubBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(String(e.target?.result || '{}'));
+            const importedList = Array.isArray(parsed) ? parsed : parsed.programs;
+            if (!Array.isArray(importedList) || !importedList.length) {
+              showToast('Arquivo de backup inválido ou vazio.', true);
+              return;
+            }
+
+            const existingIds = new Set(programs.map((p) => p.id));
+            let added = 0;
+            let updated = 0;
+
+            for (const item of importedList) {
+              if (!item || typeof item.name !== 'string' || typeof item.code !== 'string') continue;
+              if (item.id && existingIds.has(item.id)) {
+                programs = programs.map((p) => (p.id === item.id ? { ...p, ...item } : p));
+                updated++;
+              } else {
+                programs.push({
+                  id: item.id || `prog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                  name: item.name,
+                  description: item.description || '',
+                  category: item.category || 'Utilitários',
+                  icon: ICON_LIBRARY[item.icon] ? item.icon : 'list',
+                  builtin: Boolean(item.builtin),
+                  createdAt: item.createdAt || new Date().toISOString(),
+                  code: item.code
+                });
+                added++;
+              }
+            }
+
+            savePrograms();
+            refreshAllUI();
+            showToast(`Backup importado! ${added} adicionado(s), ${updated} atualizado(s).`);
+          } catch (err) {
+            showToast('Não foi possível ler o JSON de backup.', true);
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function restoreDefaultPrograms() {
+        askConfirmation(
+          'Restaurar programas padrão',
+          'Isso restaurará "Backup de Saves (Google Drive)" e "Gerador & Formatador de Listas de Veículos" originais, mantendo os programas anexados por você. Continuar?',
+          () => {
+            for (const def of DEFAULT_PROGRAMS) {
+              const idx = programs.findIndex((p) => p.id === def.id);
+              if (idx >= 0) {
+                programs[idx] = { ...def };
+              } else {
+                programs.unshift({ ...def });
+              }
+            }
+            savePrograms();
+            refreshAllUI();
+            if (activeProgramId && DEFAULT_PROGRAMS.some((d) => d.id === activeProgramId)) {
+              openProgram(activeProgramId);
+            }
+            showToast('Programas padrão restaurados!');
+          }
+        );
+      }
+
+      function refreshAllUI() {
+        renderSidebar();
+        renderCategories();
+        renderGrid();
+      }
+
+      function bindEvents() {
+        els.btnOpenSidebar.addEventListener('click', openMobileSidebar);
+        els.btnCloseSidebar.addEventListener('click', closeMobileSidebar);
+        els.mobileBackdrop.addEventListener('click', closeMobileSidebar);
+
+        els.navDashboard.addEventListener('click', () => {
+          backToDashboard();
+          closeMobileSidebar();
+        });
+        els.btnBackToDashboard.addEventListener('click', backToDashboard);
+
+        els.btnOpenNewTab.addEventListener('click', openActiveProgramInNewTab);
+        els.btnDownloadProgramHtml.addEventListener('click', downloadActiveProgramHtml);
+
+        document.getElementById('btnAttachSidebar').addEventListener('click', () => {
+          closeMobileSidebar();
+          openAttachModal('upload');
+        });
+        document.getElementById('btnAttachMobile').addEventListener('click', () => openAttachModal('upload'));
+        document.getElementById('btnAttachTop').addEventListener('click', () => openAttachModal('upload'));
+
+        els.btnCloseModal.addEventListener('click', closeProgramModal);
+        els.btnCancelModal.addEventListener('click', closeProgramModal);
+        els.programModal.addEventListener('click', (e) => {
+          if (e.target === els.programModal) closeProgramModal();
+        });
+
+        els.tabUploadHtml.addEventListener('click', () => setModalInputTab('upload'));
+        els.tabPasteCode.addEventListener('click', () => setModalInputTab('paste'));
+
+        els.htmlDropzone.addEventListener('click', () => els.htmlFileInput.click());
+        els.htmlFileInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) handleHtmlFileUpload(file);
+        });
+
+        els.htmlDropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          els.htmlDropzone.classList.add('border-red-500', 'bg-red-500/5');
+        });
+        els.htmlDropzone.addEventListener('dragleave', () => {
+          els.htmlDropzone.classList.remove('border-red-500', 'bg-red-500/5');
+        });
+        els.htmlDropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          els.htmlDropzone.classList.remove('border-red-500', 'bg-red-500/5');
+          const file = e.dataTransfer?.files?.[0];
+          if (file) handleHtmlFileUpload(file);
+        });
+
+        els.progCodeInput.addEventListener('input', updateCodeCharCount);
+
+        els.programForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = els.progNameInput.value.trim();
+          const category = els.progCategoryInput.value.trim() || 'Utilitários';
+          const description = els.progDescInput.value.trim();
+          const code = els.progCodeInput.value.trim();
+          const editId = els.editingProgramId.value;
+
+          if (!name) {
+            els.modalFeedback.textContent = 'Informe um nome para o programa.';
+            els.modalFeedback.classList.remove('hidden');
+            return;
+          }
+          if (!code) {
+            els.modalFeedback.textContent = 'Envie um arquivo .html ou cole o código HTML.';
+            els.modalFeedback.classList.remove('hidden');
+            return;
+          }
+
+          if (editId) {
+            programs = programs.map((p) =>
+              p.id === editId
+                ? {
+                    ...p,
+                    name,
+                    category,
+                    description,
+                    icon: p.builtin && p.id === 'builtin-backup-saves-drive' ? 'cloud-save' : selectedModalIcon,
+                    code
+                  }
+                : p
+            );
+            savePrograms();
+            refreshAllUI();
+            closeProgramModal();
+            if (activeProgramId === editId) {
+              openProgram(editId);
+            }
+            showToast('Alterações salvas!');
+          } else {
+            const newProgram = {
+              id: `prog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              name,
+              category,
+              description,
+              icon: selectedModalIcon,
+              builtin: false,
+              createdAt: new Date().toISOString(),
+              code
+            };
+            programs.unshift(newProgram);
+            savePrograms();
+            refreshAllUI();
+            closeProgramModal();
+            showToast(`"${name}" anexado ao R-Hub!`);
+          }
+        });
+
+        els.searchInput.addEventListener('input', () => {
+          searchQuery = els.searchInput.value;
+          renderGrid();
+        });
+
+        els.btnClearFilters.addEventListener('click', () => {
+          searchQuery = '';
+          selectedCategory = 'Todas';
+          els.searchInput.value = '';
+          renderCategories();
+          renderGrid();
+        });
+
+        document.getElementById('btnExportHubSidebar').addEventListener('click', exportHubBackupJson);
+        document.getElementById('btnExportHubTop').addEventListener('click', exportHubBackupJson);
+
+        const triggerImport = () => {
+          els.hubBackupFileInput.value = '';
+          els.hubBackupFileInput.click();
+        };
+        document.getElementById('btnImportHubSidebar').addEventListener('click', triggerImport);
+        document.getElementById('btnImportHubTop').addEventListener('click', triggerImport);
+
+        els.hubBackupFileInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) importHubBackupJson(file);
+        });
+
+        document.getElementById('btnRestoreSidebar').addEventListener('click', restoreDefaultPrograms);
+        document.getElementById('btnRestoreTop').addEventListener('click', restoreDefaultPrograms);
+
+        els.btnConfirmCancel.addEventListener('click', closeConfirmation);
+        els.btnConfirmOk.addEventListener('click', () => {
+          if (typeof pendingConfirmCallback === 'function') {
+            pendingConfirmCallback();
+          }
+          closeConfirmation();
+        });
+        els.confirmModal.addEventListener('click', (e) => {
+          if (e.target === els.confirmModal) closeConfirmation();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeProgramModal();
+            closeConfirmation();
+            closeMobileSidebar();
+          }
+        });
+      }
+
+      loadPrograms();
+      refreshAllUI();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
